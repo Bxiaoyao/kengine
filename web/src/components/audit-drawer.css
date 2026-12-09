@@ -1,0 +1,175 @@
+.dialog.drawer:has(.audit-panel) {
+  width: min(100%, 760px);
+}
+
+.audit-panel {
+  display: grid;
+  gap: 1.05rem;
+}
+
+.audit-selector {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+  font-size: .875rem;
+  font-weight: 620;
+}
+
+.audit-selector select {
+  width: 100%;
+  font-weight: 450;
+  text-overflow: ellipsis;
+}
+
+.audit-summary {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.audit-funnel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.audit-funnel[data-steps="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.audit-funnel[data-steps="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.audit-funnel[data-steps="1"] { grid-template-columns: minmax(0, 1fr); }
+
+.audit-funnel > div {
+  padding: .85rem .9rem;
+  min-width: 0;
+}
+
+.audit-funnel > div + div { border-inline-start: 1px solid var(--hairline); }
+.audit-funnel dt { color: var(--body); font-size: .83rem; font-weight: 620; }
+.audit-funnel dd { margin-top: .16rem; }
+.audit-funnel dd strong {
+  display: block;
+  color: var(--forest);
+  font: 620 1.58rem/1.35 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.audit-funnel dd span { display: block; color: var(--muted); font-size: .74rem; margin-top: .12rem; }
+
+.audit-outcome {
+  border-top: 1px solid var(--hairline);
+  padding: .72rem .9rem;
+  color: var(--terracotta);
+  background: var(--terracotta-soft);
+  font-size: .87rem;
+}
+
+.audit-outcome[data-finished="false"] {
+  color: var(--forest);
+  background: var(--forest-soft);
+}
+
+.audit-outcome p { color: var(--body); margin-top: .15rem; }
+.audit-waterfall { display: grid; gap: .58rem; min-width: 0; }
+.audit-waterfall h3, .audit-technical h3 { font: 650 .93rem/1.4 var(--font-sans); }
+.audit-waterfall h3 .meta, .audit-technical h3 .meta { font-weight: 450; margin-inline-start: .48rem; }
+
+.audit-filters, .audit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .42rem;
+}
+
+.audit-filters button, .audit-expand {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  color: var(--body);
+  background: var(--surface);
+  min-height: 36px;
+  padding: .3rem .63rem;
+  font-size: .8rem;
+}
+
+.audit-filters button[aria-pressed="true"], .audit-expand[aria-expanded="true"] {
+  border-color: var(--forest);
+  background: var(--forest-soft);
+  color: var(--forest);
+}
+
+.audit-filters button:hover, .audit-expand:hover { border-color: var(--forest); color: var(--forest); }
+.audit-filters button span { font: .76rem var(--font-mono); margin-inline-start: .18rem; }
+
+.audit-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.audit-table thead { color: var(--muted); background: var(--parchment); font-size: .8rem; }
+.audit-table th, .audit-table td {
+  padding: .52rem .55rem;
+  text-align: start;
+  border-bottom: 1px solid var(--hairline);
+  overflow-wrap: anywhere;
+}
+
+.audit-table thead th { font-weight: 550; }
+.audit-table thead th:nth-child(2) { width: 27%; }
+.audit-table thead th:nth-child(3) { width: 15%; }
+.audit-table thead th:last-child { width: 72px; }
+.audit-candidate[data-expanded="true"] { background: var(--parchment); }
+.audit-candidate th { font-weight: 600; }
+.audit-candidate-title, .audit-source { display: block; }
+.audit-source { font-weight: 400; margin-top: .12rem; }
+.audit-category { font-size: .82rem; color: var(--muted); }
+.audit-category[data-category="PASSED"] { color: var(--forest); font-weight: 600; }
+.audit-category[data-category="ERROR"], .audit-category[data-category="FETCH_FAILED"] { color: var(--terracotta); }
+.audit-expand { white-space: nowrap; }
+
+.audit-record td { padding: .75rem .85rem .85rem; background: var(--surface); }
+.audit-record-reason { white-space: pre-wrap; font-size: .9rem; margin-bottom: .24rem; }
+.audit-actions { margin-top: .6rem; }
+.audit-actions a { text-decoration: none; }
+.audit-actions .quiet { padding-inline: .5rem; }
+.audit-ban {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: var(--terracotta-soft);
+  padding: .6rem .72rem;
+  margin-top: .65rem;
+  font-size: .85rem;
+}
+
+.audit-ban .button:not(.secondary) { background: var(--terracotta); }
+.audit-ban .button:not(.secondary):hover:not(:disabled) { background: #96392c; }
+.audit-technical { border-block: 1px solid var(--hairline); font-size: .83rem; }
+.audit-technical summary { cursor: pointer; padding-block: .72rem; color: var(--forest); font-weight: 620; }
+.audit-technical summary .meta { float: inline-end; font-weight: 450; }
+.audit-technical-body { display: grid; gap: .8rem; padding: 0 0 .85rem; overflow-wrap: anywhere; }
+.audit-usage { display: flex; flex-wrap: wrap; gap: .52rem 1.2rem; }
+.audit-usage dt { color: var(--muted); font-size: .76rem; margin-bottom: .08rem; }
+.audit-usage dd, .audit-timings dd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.audit-queries li, .audit-calls li, .audit-timings div {
+  padding-block: .28rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.audit-calls li, .audit-queries li > div, .audit-timings div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem .7rem; }
+.audit-queries li > div > span, .audit-calls li > span:last-child { color: var(--muted); }
+.audit-calls li > span.tone-risk { color: var(--terracotta); }
+.audit-failures, .audit-notices { margin-top: .3rem; }
+.audit-failures li, .audit-notices li { padding-block: .18rem; }
+.audit-failures p, .audit-queries p { white-space: pre-wrap; }
+.audit-record .audit-failures { color: var(--terracotta); font-size: .82rem; }
+
+@media (max-width: 590px) {
+  .audit-funnel[data-steps="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .audit-funnel[data-steps="4"] > div:nth-child(3) { border-inline-start: 0; }
+  .audit-funnel[data-steps="4"] > div:nth-child(n + 3) { border-top: 1px solid var(--hairline); }
+  .audit-funnel > div { padding: .6rem .64rem; }
+  .audit-selector select { font-size: 16px; }
+  .audit-table th, .audit-table td { padding-inline: .35rem; }
+  .audit-table .audit-body-column { display: none; }
+  .audit-table thead th:nth-child(2) { width: 32%; }
+  .audit-table thead th:last-child { width: 62px; }
+  .audit-candidate-title { font-size: .87rem; }
+  .audit-source { font-size: .73rem; }
+  .audit-record td { padding: .62rem .5rem .75rem; }
+}

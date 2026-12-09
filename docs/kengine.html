@@ -1,0 +1,2080 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kengine Journal · 个人研学与精读工作台</title>
+  <!-- 字体：衬线用于出版物标题与引文，无衬线用于清晰正文，等宽用于指标、代码与溯源编号 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF9F5',
+            parchment: '#F3F1EA',
+            ink: '#141311',
+            body: '#2C2A26',
+            muted: '#6F6C64',
+            hairline: '#E5E1D6',
+            forest: '#1B5E46',
+            'forest-soft': '#E9F2EE',
+            terracotta: '#B54534'
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+            serif: ['Newsreader', '"Noto Serif SC"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: #FAF9F5; color: #141311; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* ================= 01 杂志出版物级正文排版 ================= */
+    .editorial-prose p {
+      margin: 1.35em 0;
+      line-height: 1.92;
+      color: #262420;
+      font-size: 16.5px;
+    }
+    .editorial-prose h2 {
+      font-family: Newsreader, "Noto Serif SC", Georgia, serif;
+      font-weight: 600;
+      font-size: 24px;
+      line-height: 1.34;
+      color: #141311;
+      margin-top: 2.35em;
+      margin-bottom: 0.7em;
+      letter-spacing: -0.015em;
+    }
+    .editorial-prose h3 {
+      font-weight: 600;
+      font-size: 15.5px;
+      color: #141311;
+      margin-top: 1.75em;
+      margin-bottom: 0.45em;
+    }
+    .editorial-prose blockquote {
+      margin: 1.85em 0;
+      padding: 0.2rem 0 0.2rem 1.25rem;
+      border-left: 2px solid #141311;
+      font-family: Newsreader, "Noto Serif SC", Georgia, serif;
+      font-size: 18px;
+      line-height: 1.75;
+      color: #36332E;
+    }
+    .editorial-prose pre {
+      margin: 1.6em 0;
+      padding: 1.15rem 1.25rem;
+      background: #1B1A18;
+      color: #EBE8DF;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.65;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .editorial-prose code:not(pre code) {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85em;
+      background: #EFECE3;
+      color: #1A1916;
+      padding: 0.12em 0.36em;
+      border-radius: 3px;
+    }
+
+    /* 克制的荧光笔高亮（点击同步右侧书童） */
+    .hl-mark {
+      background: #F4E9A8;
+      border-bottom: 1.5px solid #C9B146;
+      padding: 0.05em 0.12em;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .hl-mark:hover, .hl-mark.active {
+      background: #ECD769;
+    }
+
+    /* ================= 02 暖纸风格知识图谱点阵背景 ================= */
+    .map-canvas-bg {
+      background-color: #F6F4ED;
+      background-image: radial-gradient(#D8D3C5 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .cite-flash {
+      animation: citeFlash 1.3s ease;
+    }
+    @keyframes citeFlash {
+      0%, 100% { background-color: transparent; }
+      25% { background-color: #F4E9A8; }
+    }
+
+    /* ================= 03 嵌入式交互实验极简滑块 ================= */
+    input[type="range"].editorial-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: #D8D3C5;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].editorial-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #141311;
+      border: 2px solid #FAF9F5;
+      box-shadow: 0 1px 4px rgba(20, 19, 17, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"].editorial-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #141311;
+      border: 2px solid #FAF9F5;
+      box-shadow: 0 1px 4px rgba(20, 19, 17, 0.25);
+      cursor: pointer;
+    }
+
+    /* 顶部阅读进度条 */
+    #reading-progress {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      height: 2px;
+      background: #1B5E46;
+      width: 0%;
+      z-index: 45;
+      transition: width 0.08s linear;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- 阅读进度细线（仅在精读视图激活） -->
+  <div id="reading-progress" class="hidden"></div>
+
+  <!-- ==================== 极简出版物顶栏 ==================== -->
+  <header class="sticky top-0 z-40 h-14 bg-paper/95 backdrop-blur-sm border-b border-hairline">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 h-full flex items-center justify-between gap-3">
+      <!-- 左：品牌 + 领域切换 -->
+      <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+        <button data-nav="issue" type="button" class="font-serif text-[19px] font-semibold tracking-tight text-ink shrink-0">
+          Kengine
+        </button>
+        <span class="text-hairline hidden sm:inline">/</span>
+        <label class="sr-only" for="topic-select">切换学习领域</label>
+        <select id="topic-select"
+          class="bg-transparent text-xs sm:text-[13px] font-medium text-ink border border-hairline rounded px-2 py-1 focus:outline-none focus:border-ink cursor-pointer truncate max-w-[140px] sm:max-w-[200px]">
+          <option value="agent">AI Agent 开发</option>
+          <option value="xhs">小红书起号与推广</option>
+        </select>
+      </div>
+
+      <!-- 中：3 个极简主视图 -->
+      <nav class="flex items-center gap-4 sm:gap-7 text-[13px]" aria-label="主导航">
+        <button data-nav="issue" type="button" class="nav-link py-1 transition whitespace-nowrap"></button>
+        <button data-nav="reader" type="button" class="nav-link py-1 transition whitespace-nowrap"></button>
+        <button data-nav="map" type="button" class="nav-link py-1 transition whitespace-nowrap"></button>
+      </nav>
+
+      <!-- 右：安静的工具入口（投喂剪藏 + 雷达审计） -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-clip" type="button"
+          class="px-2.5 sm:px-3 py-1.5 rounded border border-ink bg-ink text-paper text-xs font-medium hover:bg-[#2C2A26] transition">
+          + 投喂剪藏
+        </button>
+        <button id="btn-open-audit" type="button"
+          class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-hairline text-xs text-muted hover:text-ink hover:border-ink transition">
+          <span>雷达审计</span>
+          <span id="audit-badge" class="font-mono text-[11px] tabular"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主内容画布 ==================== -->
+  <main id="app-root" class="flex-1"></main>
+
+  <!-- ==================== 弹窗：快捷投喂剪藏（承接围墙花园干货） ==================== -->
+  <div id="clip-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/35 backdrop-blur-[2px] p-4">
+    <div class="bg-paper border border-hairline rounded-lg max-w-xl w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-muted">MANUAL INGEST · 围墙花园兜底入口</div>
+          <h3 class="font-serif text-lg font-semibold text-ink mt-0.5">投喂一手长文或链接</h3>
+        </div>
+        <button data-close-modal="clip" type="button" class="text-muted hover:text-ink text-sm px-2 py-1">关闭</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-muted">粘贴公众号、小红书、B站字幕或博客正文，走同一套四层去重与排版管道。</span>
+          <div class="flex items-center gap-2">
+            <button id="clip-fill-good" type="button" class="underline underline-offset-4 text-ink hover:text-forest">填入高质量案例</button>
+            <span class="text-hairline">|</span>
+            <button id="clip-fill-spam" type="button" class="underline underline-offset-4 text-muted hover:text-terracotta">填入卖课软文测试拦截</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-mono text-muted mb-1">来源标题（可选）</label>
+            <input id="clip-title" type="text" placeholder="留空则由引擎自动提取"
+              class="w-full bg-white border border-hairline rounded px-3 py-2 text-xs focus:outline-none focus:border-ink" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono text-muted mb-1">归属路线节点</label>
+            <select id="clip-node"
+              class="w-full bg-white border border-hairline rounded px-3 py-2 text-xs focus:outline-none focus:border-ink"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono text-muted mb-1">原文正文 / 链接</label>
+          <textarea id="clip-content" rows="5" placeholder="粘贴完整正文或链接..."
+            class="w-full bg-white border border-hairline rounded px-3 py-2 text-xs leading-relaxed focus:outline-none focus:border-ink"></textarea>
+        </div>
+
+        <!-- 实时管道状态条 -->
+        <div id="clip-pipeline-status" class="hidden rounded border border-hairline bg-parchment p-3.5 text-xs space-y-2"></div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button data-close-modal="clip" type="button" class="px-4 py-2 rounded border border-hairline text-xs text-muted hover:text-ink transition">取消</button>
+          <button id="clip-submit" type="button" class="px-4 py-2 rounded bg-ink text-paper text-xs font-medium hover:bg-[#2C2A26] transition">开始提纯入刊</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 右侧抽屉：雷达与审计回收站（平时隐藏，排错调优一键展开） ==================== -->
+  <div id="audit-drawer" class="fixed inset-0 z-50 hidden justify-end bg-ink/30 backdrop-blur-[1px]">
+    <div class="bg-paper border-l border-hairline w-full max-w-2xl h-full flex flex-col shadow-2xl">
+      <div class="px-6 py-4 border-b border-hairline flex items-center justify-between shrink-0">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-muted">ENGINE AUDIT · 最近一次雷达巡检</div>
+          <h3 class="font-serif text-lg font-semibold text-ink mt-0.5">降噪审计与误杀捞回</h3>
+        </div>
+        <button data-close-modal="audit" type="button" class="text-muted hover:text-ink text-sm px-2 py-1">关闭</button>
+      </div>
+      <div id="audit-drawer-body" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- 轻提示容器 -->
+  <div id="toast-root" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 完整业务数据（基于真实 kengine 实测结构，支持 AI Agent 与 小红书 双领域切换）
+     * =========================================================================
+     */
+    const DATA = {
+      agent: {
+        id: 'agent',
+        name: 'AI Agent 开发',
+        issueNo: 'ISSUE 042',
+        dateStr: '2026年12月8日',
+        summaryLine: '今日从 20 篇公开技术源过滤 17 篇重复与浅层水文，保留 3 篇完整一手文章。',
+        runStats: { fetched: 20, kept: 3, rejected: 15, failed: 2, duration: '11.8s', cost: '¥0.21', adapters: 'Tavily + GitHub' },
+        articles: [
+          {
+            id: 'agent-evals',
+            nodeId: 'ag-n3',
+            stage: 'L2 · 离线评测基准',
+            typeLabel: 'COVER ESSAY · 含交互实验',
+            title: '为什么大多数 Agent 评测集在上线第一周就失效了',
+            subtitle: '把“最终回复像模像样”错当成“任务真正执行成功”，是智能体从 Demo 走向生产时最昂贵的认知盲区。',
+            sourceName: 'Anthropic Research & ReAct 20-Task Benchmark',
+            sourceUrl: 'https://www.anthropic.com/research/demystifying-evals-for-ai-agents',
+            readMins: 9,
+            score: 8.5,
+            delta: '量化证明文本裁判比执行式断言虚高 13%，并给出 pass^3 生产底线与双轨分离接口。',
+            read: false,
+            claimsConfirmed: false,
+            hasInteractiveLab: 'agent_passk',
+            claims: [
+              '结果校验器应读取环境最终状态（文件/SQLite），绝不将测试绑死在固定工具调用顺序上。',
+              '20 条真实任务实测中，文本裁判通过率（58%）比执行式校验（45%）虚高 13%，容易放过“静默撒谎”。',
+              '上线稳定性不能只看 pass@3（70%），必须盯死连续三次全过 pass^3（45%）底线。'
+            ],
+            evidenceQuotes: [
+              '为任务写一个不依赖固定工具调用顺序的结果校验器，读取环境最终状态，例如检查预期的文件确实被创建。',
+              '迭代前：文本口径通过率 58%（11/20）；执行式校验通过率 45%（9/20）；pass@3 = 55%，pass^3 = 30%。',
+              '迭代后：文本口径 71%（14/20）；执行式校验 65%（13/20）；pass@3 = 70%，pass^3 = 45%。',
+              '把不同维度分开记分，保存原始轨迹、结果判定和轨迹评分，便于回看分歧。'
+            ],
+            annotations: {
+              'a1': {
+                title: '为什么“绑死调用顺序”是反模式？',
+                quote: '结果校验器应当只读取环境最终状态，而不把智能体绑死在某条预设的工具调用顺序上。',
+                explain: '传统单测习惯断言函数按 A → B → C 顺序调用。但大模型升级后，往往能用更短路径一步到位。如果测试写死顺序，模型越聪明，CI 反而越容易误报红。',
+                action: '落地原则：把 Agent 当黑盒，只断言最终磁盘、数据库或 API 状态。'
+              },
+              'a2': {
+                title: '13% 虚高背后的“静默撒谎”',
+                quote: '文本口径 58%（11/20），执行式状态校验却只有 45%（9/20）。',
+                explain: '差出的 2 条样本正是线上最隐蔽的事故：工具写入返回权限错误后 Agent 没重试，却在 Final Reply 里自信地回复“已为您保存完成”。纯文本裁判根本看不出磁盘上是空的。',
+                action: '落地原则：凡带副作用任务，必须先过零成本代码断言，再评文本质量。'
+              },
+              'a3': {
+                title: 'pass@k 看上限，pass^k 定生死',
+                quote: 'pass@3 升至 70%，但 pass^3（三次全过）依然只有 45%。',
+                explain: '连试 3 次蒙对 1 次叫 pass@3，适合录 Demo；连续 3 次零失误叫 pass^3，直接决定用户敢不敢把生产任务交给你的 Agent。',
+                action: '落地原则：发版前用 k=3 跑回归集，把 pass^3 作为真实放行线。'
+              }
+            },
+            quiz: {
+              prompt: '场景检验：你的 kengine 抽取 Agent 在 Demo 里看着很顺滑，但偶发“没查到证据却自己编造数据”或“重复搜索 8 次”。上线前你会批准哪套验收方案？',
+              options: [
+                { id: 'A', text: '把搜索与抽取的调用顺序写死进单元测试，确保每次严格走 3 步', feedback: '太脆弱。未来模型升级优化了步骤，写死调用顺序会导致大量误报失败。' },
+                { id: 'B', text: '双轨分离：先用零成本脚本断言落盘 JSON 与原文逐字匹配，再独立记录冗余调用轨迹，并用 pass^3 把关', feedback: '准确。状态断言堵住“编造幻觉”，轨迹记录抓出“死循环烧钱”，pass^3 确保发版稳定。' },
+                { id: 'C', text: '换最贵的旗舰模型给最终卡片打 0～100 分，超过 80 分就放行', feedback: '文本打分看不到磁盘与原文真实匹配度，且连续百分制方差极大，无法替代代码断言。' }
+              ],
+              correctId: 'B'
+            }
+          },
+          {
+            id: 'agent-promptfoo',
+            nodeId: 'ag-n2',
+            stage: 'L2 · 声明式评测脚手架',
+            typeLabel: 'TUTORIAL · 7 MIN',
+            title: '用 promptfoo 声明式 YAML 锁死评估矩阵与缓存陷阱',
+            subtitle: '零自研框架，用一份 Git 托管的 YAML 与 CSV 样本集完成模型对比、延迟阈值断言与 CI 导出。',
+            sourceName: 'mager.co & promptfoo Field Guide',
+            sourceUrl: 'https://mager.co/blog/2026-02-23-promptfoo-llm-validation',
+            readMins: 7,
+            score: 7.4,
+            delta: '提供可直接复用的 CSV 样本集配置，并揭示正式对比必须加 --no-cache 的缓存失真陷阱。',
+            read: true,
+            claimsConfirmed: true,
+            hasInteractiveLab: null,
+            claims: [
+              '使用 promptfooconfig.yaml 锁定 prompts、providers 与 CSV 测试集，让评测成为 Git 可追溯资产。',
+              '正式对比不同 Prompt 或模型版本时必须加 --no-cache，否则复用旧响应会导致基线失真。'
+            ],
+            evidenceQuotes: [
+              'promptfoo eval --no-cache：正式对照时关闭缓存，避免复用旧响应导致基线失真。',
+              '通过 assert-set 组合多条断言（contains / javascript / latency），按阈值汇总样本级得分。'
+            ],
+            annotations: {
+              'p1': {
+                title: '为什么缓存会让评测结论失效？',
+                quote: '正式对照时务必使用 --no-cache 关闭响应缓存。',
+                explain: 'promptfoo 默认会缓存相同输入对应的模型返回以省钱。但如果你改了底层工具实现或上游知识库而 Prompt 文本未变，缓存会直接吐出旧结果，让你误以为改动无效。',
+                action: 'CI 回归命令固定写死 npx promptfoo eval --no-cache。'
+              }
+            },
+            quiz: {
+              prompt: '场景检验：你在本地调优了外部检索代码（但 Prompt 文本没动），跑 promptfoo eval 发现结果毫秒级返回且分数一模一样，最可能的原因是？',
+              options: [
+                { id: 'A', text: '检索优化对大模型没有任何影响', feedback: '先别急着下结论，毫秒级返回是明显的缓存命中信号。' },
+                { id: 'B', text: '触发了默认响应缓存，需要加 --no-cache 强制重跑', feedback: '正确。做正式对照或底层工具变更后，务必禁用缓存确保采集真实新鲜响应。' }
+              ],
+              correctId: 'B'
+            }
+          },
+          {
+            id: 'agent-routing',
+            nodeId: 'ag-n5',
+            stage: 'L4 · 成本与多模型路由',
+            typeLabel: 'ARCHITECTURE · 6 MIN',
+            title: '多模型分级路由：如何把单轮 Agent 推理成本压到 ¥0.10 以内',
+            subtitle: '不要把最贵的旗舰模型浪费在粗筛和格式化上：从确定性规则到轻量裁判的四级成本漏斗。',
+            sourceName: 'Cloudflare Engineering Notes',
+            sourceUrl: 'https://blog.cloudflare.com',
+            readMins: 6,
+            score: 8.2,
+            delta: '给出“零成本规则 → 词法向量 → 轻量裁判 → 强抽取”的分级账单拆解，单轮成本下降 72%。',
+            read: false,
+            claimsConfirmed: false,
+            hasInteractiveLab: null,
+            claims: [
+              '确定性规则（域名黑名单、SimHash）必须前移到抓正文和调模型之前，直接切掉 50% 以上无效 Token。',
+              '仅对通过前置漏斗的少数高分样本调用强结构化抽取模型，单轮成本可稳定控制在 ¥0.25 以内。'
+            ],
+            evidenceQuotes: [
+              '将确定性粗筛前移后，单轮输入 Token 由 43,215 降至 18,042，推理成本压低至 ¥0.043。'
+            ],
+            annotations: {
+              'r1': {
+                title: '把好钢用在刀刃上的分级账本',
+                quote: '确定性代码承担 70% 的脏数据清理，轻量模型做裁判，强模型只做最终精加工。',
+                explain: '大多数 AI 应用烧钱，不是因为模型单价贵，而是把明牌垃圾站、死链、洗稿文全喂给了大模型。',
+                action: '先跑回归集验证通过率不掉，再逐步把非核心节点降级为 Flash 级模型。'
+              }
+            },
+            quiz: {
+              prompt: '场景检验：你发现单轮扫描 20 篇文章要花 1.5 元且耗时 40 秒，排查发现其中 10 篇是低质聚合站和广告页。最高性价比的优化顺序是？',
+              options: [
+                { id: 'A', text: '把域名黑名单、单域名限额与硬广规则前移到抓正文之前，再做模型分级路由', feedback: '完全正确。先把 0 成本能拦掉的脏数据挡在门外，耗时和费用会同时腰斩。' },
+                { id: 'B', text: '把所有模型都换成参数最小的本地开源模型，保留全量抓取', feedback: '会导致核心判断与结构化抽取质量断崖下跌，且网络抓取耗时依然居高不下。' }
+              ],
+              correctId: 'A'
+            }
+          }
+        ],
+        // 02 补充：L1-L4 空间知识图谱节点
+        mapNodes: [
+          { id: 'ag-n1', stage: 'L1', title: '工具契约与循环边界', status: 'mastered', deliverable: '手写最小 ReAct 循环 + 结构化错误码 + 最大步数护栏', x: 34, y: 80, sources: ['agent-promptfoo'] },
+          { id: 'ag-n2', stage: 'L2', title: '20 条固定真题集', status: 'mastered', deliverable: '用 promptfoo YAML 锁定 Git 可复现样本与 --no-cache 基线', x: 278, y: 42, sources: ['agent-promptfoo'] },
+          { id: 'ag-n3', stage: 'L2', title: '执行式断言与 pass^k', status: 'active', deliverable: '区分文本裁判与环境状态断言，建立 pass^3 上线底线', x: 278, y: 210, sources: ['agent-evals'] },
+          { id: 'ag-n4', stage: 'L3', title: '轨迹与结果分离评分', status: 'locked', deliverable: '拆开记录 Outcome 与 Trajectory，自动捕获冗余调用分歧样本', x: 534, y: 118, sources: ['agent-evals'] },
+          { id: 'ag-n5', stage: 'L4', title: '分级路由与成本护栏', status: 'locked', deliverable: '搭建四级过滤漏斗，将单轮全链路推理费用压进 ¥0.25 以内', x: 780, y: 168, sources: ['agent-routing'] }
+        ],
+        mapEdges: [
+          { from: 'ag-n1', to: 'ag-n2' },
+          { from: 'ag-n1', to: 'ag-n3' },
+          { from: 'ag-n2', to: 'ag-n4' },
+          { from: 'ag-n3', to: 'ag-n4' },
+          { from: 'ag-n4', to: 'ag-n5' }
+        ],
+        // 真实审计日志（退居幕后抽屉）
+        auditRejections: [
+          { id: 'ar-1', layer: 'L0 · 域名黑名单', title: 'AI Agent 培训班哪家好-地址电话', domain: 'peixun-seo.example', reason: 'URL 命中 /peixun/ 且标题含招生硬广特征，抓取前 0 成本拦截。', rescued: false },
+          { id: 'ar-2', layer: 'L1 · SimHash 搬运', title: '【转载】一文看懂 Anthropic Agent 评测', domain: 'copy-blog.example', reason: '64-bit SimHash 海明距离 = 2，判定为原文搬运转载。', rescued: false },
+          { id: 'ar-3', layer: 'L3 · 边缘分未达线', title: 'LangGraph 状态机在生产环境中的 5 个隐蔽内存坑', domain: 'dev-notes.example', reason: '综合分 6.85（略低于 7.0 门槛），但包含真实线上排查日志，可按需误杀捞回。', rescued: false }
+        ]
+      },
+
+      // ==================== 领域 2：小红书起号与推广（证明跨领域通用性） ====================
+      xhs: {
+        id: 'xhs',
+        name: '小红书起号与推广',
+        issueNo: 'ISSUE 018',
+        dateStr: '2026年12月8日',
+        summaryLine: '中文公网高噪环境实测：过滤 17 篇 SEO 采集站与卖课软文，融合 1 篇手动剪藏复盘，保留 2 篇高价值一手文。',
+        runStats: { fetched: 20, kept: 2, rejected: 15, failed: 3, duration: '11.98s', cost: '¥0.22', adapters: 'Bocha + 手动剪藏' },
+        articles: [
+          {
+            id: 'xhs-rules',
+            nodeId: 'xh-n2',
+            stage: 'L2 · 首篇发布与合规自检',
+            typeLabel: 'COVER ESSAY · 含风控自检器',
+            title: '小红书风控升级实录：首篇图文笔记的合规底线与流量真相',
+            subtitle: '拆解私信导流全链路追溯、AI 虚假体验判定与蒲公英报备逻辑，附可直接落地的发前自检实验。',
+            sourceName: '社区新规拆解 & 独立开发者实测剪藏',
+            sourceUrl: 'https://www.sohu.com/a/1097947373_121124358',
+            readMins: 7,
+            score: 7.8,
+            delta: '明确打破“打商业标签必限流”的误区，指出私信谐音导流与纯 AI 无实拍图才是真正限流红线。',
+            read: false,
+            claimsConfirmed: false,
+            hasInteractiveLab: 'xhs_compliance',
+            claims: [
+              '商业合作标签不是扣分项，蒲公英合规报备走独立流量池；真正被打压的是不报备的隐形软广。',
+              '私信中使用谐音字、拆字、表情替代联系方式已全量入词库，首次弹窗预警、二次直接标记营销风险。',
+              '纯 AI 生成且缺少实拍原图与真实细节的图文，极易被标记「虚假体验」，尤其在生活与体验类目。'
+            ],
+            evidenceQuotes: [
+              '谐音字、拆字、拼音、表情穿插、符号替换、缩写暗语，包括“绿泡泡、地球号、看简介”，全部进入关键词库。',
+              '全部由 AI 生成，没有实拍原图、没有真实体验细节，直接标记「虚假体验」。',
+              '合规投放的正确顺序：合作走蒲公英 → 内容提前审核 → 打上合作标签 → 正常分发。'
+            ],
+            annotations: {
+              'x1': {
+                title: '为什么不能靠谐音词躲审核？',
+                quote: '笔记里没有联系方式，但全篇铺垫引导私信、私信再承接导流，整条链路会被追溯处罚。',
+                explain: '平台风控已从单条静态文本升级为“笔记引导 → 评论区互动 → 私信转化”的链路级识别。用暗语规避不仅无效，还会连累账号整体初始权重。',
+                action: '独立开发者推广工具时，优先用主页简介合法展示品牌名引导搜索，或走企业号官方组件。'
+              },
+              'x2': {
+                title: '商业标签与流量池的真实关系',
+                quote: '合规报备的蒲公英笔记不会被一刀切打压，真正被重罚的是隐形软植入。',
+                explain: '很多新手以为只要不打广告标就能白嫖自然流，结果一旦被模型识别为未报备软广，直接触发限流甚至封号。',
+                action: '发前对照自检表，把商业合作与纯干货分享的边界划清楚。'
+              }
+            },
+            quiz: {
+              prompt: '场景检验：你是独立开发者，刚做好一款效率小程序准备在小红书发首篇笔记。以下哪种引流方式最安全且不容易触发限流？',
+              options: [
+                { id: 'A', text: '正文疯狂展示界面，评论区置顶“要体验的私信我，加绿泡泡领安装包”', feedback: '踩中最高危红线。“引导私信 + 谐音站外导流”会被全链路追溯，极易直接限流。' },
+                { id: 'B', text: '放真实使用场景的录屏/实拍截图，讲清解决的具体痛点，仅在结尾自然提及工具名称供感兴趣者站内搜索或走合规组件', feedback: '正确。真实实拍细节规避了“虚假体验”，无违规站外导流钩子能稳稳吃到自然搜索流量。' }
+              ],
+              correctId: 'B'
+            }
+          },
+          {
+            id: 'xhs-ab',
+            nodeId: 'xh-n3',
+            stage: 'L3 · 封面点击率 A/B 对照',
+            typeLabel: 'CASE STUDY · 手动剪藏',
+            title: '同一选题只改封面结构：自然点击率从 4.1% 升至 11.8% 的单变量复盘',
+            subtitle: '来自围墙花园的一手实测：固定正文与发布时间，仅将“功能列表图”换为“改前改后对比大字报”后的 48 小时数据。',
+            sourceName: '个人剪藏 · 独立开发者推广实录',
+            sourceUrl: 'https://notes.local/xhs-ctr-ab-study',
+            readMins: 5,
+            score: 8.6,
+            delta: '用真实前后对比数据证明：信息流首屏 1.5 秒内，结果反差封面比功能罗列封面点击率高出 2.8 倍。',
+            read: true,
+            claimsConfirmed: true,
+            hasInteractiveLab: null,
+            claims: [
+              '小红书图文点击率优化必须做单变量控制（同选题同正文只换封面），否则无法归因。',
+              '结果反差型封面（核心数字 + 前后对比）在工具类目显著优于纯 UI 截图罗列，CTR 实测从 4.1% 提升至 11.8%。'
+            ],
+            evidenceQuotes: [
+              'A 组（功能截图封面）：48 小时曝光 1,420，点击率 4.1%；B 组（对比大字封面）：48 小时曝光 12,800，点击率 11.8%。'
+            ],
+            annotations: {
+              'x3': {
+                title: '与 AI Agent 评测的底层思维互通',
+                quote: '固定选题、正文与发布时段，只改变封面信息层级这一单一变量。',
+                explain: '无论是调 Prompt 还是做小红书封面，最忌讳一次改五个地方。单变量对照实验是跨领域通用的第一性工程方法。',
+                action: '建立自己的 5 组封面模板库，每次发新笔记只迭代一个变量并记录 48 小时 CTR。'
+              }
+            },
+            quiz: {
+              prompt: '场景检验：你同时改了标题、封面、正文结构和发布时间，结果笔记流量翻倍。下一步最靠谱的做法是？',
+              options: [
+                { id: 'A', text: '无法确认是哪个因素生效，下一篇固定其他项，只对封面和标题分别做单变量验证', feedback: '正确。能被稳定复现的归因，才叫体系能力；否则只是撞大运。' },
+                { id: 'B', text: '说明发布时间最关键，以后严格卡这个点发就行', feedback: '典型错误归因，发布时间在推荐流里的权重远低于封面点击率与完读互动率。' }
+              ],
+              correctId: 'A'
+            }
+          }
+        ],
+        mapNodes: [
+          { id: 'xh-n1', stage: 'L1', title: '赛道定位与 CES 机制', status: 'mastered', deliverable: '明确账号目标人群与 3 个可长期写的高搜索长尾词', x: 40, y: 95, sources: ['xhs-rules'] },
+          { id: 'xh-n2', stage: 'L2', title: '首篇发布与合规自检', status: 'active', deliverable: '发布首篇图文并完成敏感词、导流链与实拍细节自查', x: 295, y: 60, sources: ['xhs-rules'] },
+          { id: 'xh-n3', stage: 'L3', title: '封面/标题单变量 A/B', status: 'mastered', deliverable: '完成 2 组单变量封面测试，记录 CTR 与 48h 曝光差异', x: 295, y: 225, sources: ['xhs-ab'] },
+          { id: 'xh-n4', stage: 'L4', title: '爆款模板与搜索卡位', status: 'locked', deliverable: '沉淀可复用选题矩阵与站内合规转化闭环', x: 565, y: 145, sources: ['xhs-ab'] }
+        ],
+        mapEdges: [
+          { from: 'xh-n1', to: 'xh-n2' },
+          { from: 'xh-n1', to: 'xh-n3' },
+          { from: 'xh-n2', to: 'xh-n4' },
+          { from: 'xh-n3', to: 'xh-n4' }
+        ],
+        auditRejections: [
+          { id: 'xr-1', layer: 'L0 · 域名黑名单', title: '小红书爆款标题万能公式 - PHP中文网（等 11 篇）', domain: 'php.cn', reason: '命中低质 SEO 聚合站黑名单，已在抓正文前 0 成本全量过滤。', rescued: false },
+          { id: 'xr-2', layer: 'L3 · 卖课引流', title: '小红书赚钱课：学爆款笔记对标与模仿掌握变现秘籍', domain: 'douhui8.com', reason: '综合分 0.95（非推广性 1 分），纯课程招生引流页无实操数据。', rescued: false },
+          { id: 'xr-3', layer: 'L3 · 边缘分未达线', title: '小红书爆款标题的 6 种高点击句式拆解', domain: 'topsky.com', reason: '综合分 6.30（缺实测 CTR 数据），如需参考标题句式可点击误杀捞回。', rescued: false }
+        ]
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 全局交互状态
+     * =========================================================================
+     */
+    const state = {
+      topicId: 'agent',
+      nav: 'issue', // 'issue' | 'reader' | 'map'
+      activeArticleId: 'agent-evals',
+
+      // 精读页（01）状态
+      activeAnnotationKey: 'a1',
+      companionTab: 'notes', // 'notes' | 'diagram' | 'evidence'
+      companionQa: [
+        {
+          role: 'assistant',
+          ref: '随身书童已就绪',
+          text: '点击文中任意黄色高亮段落，我会为你拆解底层逻辑；也可以直接基于原文证据向我追问工程落地细节。'
+        }
+      ],
+      highlights: [
+        {
+          id: 'hl-init-1',
+          topicId: 'agent',
+          articleTitle: '为什么大多数 Agent 评测集在上线第一周就失效了',
+          quote: '结果校验器应当只读取环境最终状态，而不把智能体绑死在某条预设的工具调用顺序上。',
+          note: '落到 kengine：评测抽取模块时直接断言入库 JSON 与原文引文匹配，不绑死模型内部思考步骤。'
+        }
+      ],
+
+      // 嵌入式交互实验（03 补充）状态
+      labProbP: 75,
+      labK: 3,
+      labTraceMode: 'text', // 'text' | 'exec'
+      xhsChecks: { realPhoto: true, noOutsideLead: true, reportAd: true },
+      quizSelection: {}, // { [articleId]: { optionId, submitted } }
+      claimDraftChecked: {}, // { [articleId]: boolean[] }
+
+      // 路线与图谱（02 补充）状态
+      mapSubView: 'graph', // 'graph' | 'highlights'
+      selectedNodeId: 'ag-n3',
+      selectedStudioIds: ['agent-evals', 'agent-promptfoo'],
+      studioMessages: [
+        {
+          role: 'assistant',
+          html: '勾选左侧你读过的文章，点击下方问题即可进行<strong>多源横向对比</strong>，所有结论都会附带可点击溯源的出处编号。',
+          cites: []
+        }
+      ]
+    };
+
+    // ==================== 辅助方法 ====================
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const getTopic = () => DATA[state.topicId];
+    const getArticle = () => {
+      const t = getTopic();
+      return t.articles.find(a => a.id === state.activeArticleId) || t.articles[0];
+    };
+
+    function showToast(msg) {
+      const root = document.getElementById('toast-root');
+      root.innerHTML = `<div class="px-4 py-2 rounded bg-ink text-paper text-xs font-medium shadow-lg">${esc(msg)}</div>`;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2400);
+    }
+
+    function ensureArticleDefaults(article) {
+      if (!article) return;
+      const annKeys = Object.keys(article.annotations || {});
+      if (!article.annotations || !article.annotations[state.activeAnnotationKey]) {
+        state.activeAnnotationKey = annKeys[0] || '';
+      }
+      if (!state.claimDraftChecked[article.id]) {
+        state.claimDraftChecked[article.id] = article.claims.map(() => true);
+      }
+      if (!state.quizSelection[article.id]) {
+        state.quizSelection[article.id] = { optionId: null, submitted: false };
+      }
+    }
+
+    // ==================== 顶栏状态同步 ====================
+    function renderTopBar() {
+      const topic = getTopic();
+      document.getElementById('topic-select').value = state.topicId;
+
+      const navLabels = {
+        issue: '今日刊物',
+        reader: '沉浸精读',
+        map: '路线与图谱'
+      };
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const key = btn.dataset.nav;
+        const active = state.nav === key;
+        btn.textContent = navLabels[key];
+        btn.className = `nav-link py-1 transition whitespace-nowrap ${
+          active
+            ? 'text-ink font-semibold border-b-[1.5px] border-ink'
+            : 'text-muted hover:text-ink'
+        }`;
+      });
+
+      const unrescued = topic.auditRejections.filter(r => !r.rescued).length;
+      document.getElementById('audit-badge').textContent = `${unrescued}`;
+
+      const prog = document.getElementById('reading-progress');
+      if (state.nav === 'reader') prog.classList.remove('hidden');
+      else prog.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 视图 1：今日刊物（01 核心入口 —— 极简出版物排版，一睁眼就想读）
+    // =========================================================================
+    function renderIssueView() {
+      const topic = getTopic();
+      const cover = topic.articles[0];
+      const secondary = topic.articles.slice(1);
+      const masteredCount = topic.mapNodes.filter(n => n.status === 'mastered').length;
+      const totalNodes = topic.mapNodes.length;
+      const pct = Math.round((masteredCount / totalNodes) * 100);
+
+      return `
+        <div class="max-w-[820px] mx-auto px-5 sm:px-8 py-10 sm:py-14">
+          <!-- 刊头：日期、期号与克制的领域进度 -->
+          <div class="pb-8 border-b border-ink">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-muted mb-3">
+              <span>${esc(topic.dateStr)} · ${esc(topic.issueNo)}</span>
+              <span>${esc(topic.runStats.adapters)}</span>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-[42px] font-semibold leading-[1.16] tracking-tight text-ink">
+              ${esc(topic.name)} · 晨间精读刊
+            </h1>
+            <p class="mt-3.5 text-[15px] text-muted leading-relaxed max-w-2xl">
+              ${esc(topic.summaryLine)}
+            </p>
+
+            <!-- 极简学习进度条（一键通往 02 知识图谱） -->
+            <div class="mt-6 pt-5 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3 text-xs">
+                <span class="font-mono text-muted">路线进度</span>
+                <div class="w-32 sm:w-44 h-1.5 bg-hairline rounded-full overflow-hidden">
+                  <div class="h-full bg-forest transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+                <span class="font-mono text-ink font-medium tabular">${masteredCount}/${totalNodes} 节点已点亮</span>
+              </div>
+              <div class="flex items-center gap-4 text-xs">
+                <button data-nav="map" type="button" class="text-ink font-medium hover:text-forest transition">
+                  打开知识图谱 →
+                </button>
+                <button id="btn-run-radar" type="button" class="text-muted hover:text-ink font-mono transition">
+                  ▶ 增量巡检
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 头条长文（Cover Essay） -->
+          ${cover ? `
+            <article data-open-article="${cover.id}" class="py-10 border-b border-hairline cursor-pointer group">
+              <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-mono text-muted mb-3">
+                <span class="text-ink font-semibold">${esc(cover.typeLabel)}</span>
+                <span>/</span>
+                <span>${esc(cover.stage)}</span>
+                <span>/</span>
+                <span>约 ${cover.readMins} 分钟</span>
+                ${cover.read ? `<span class="text-forest font-semibold">· 已读并入账</span>` : ''}
+              </div>
+              <h2 class="font-serif text-2xl sm:text-[32px] font-semibold leading-[1.24] text-ink group-hover:underline decoration-1 underline-offset-4">
+                ${esc(cover.title)}
+              </h2>
+              <p class="mt-3.5 text-[15.5px] text-body leading-[1.82]">
+                ${esc(cover.subtitle)}
+              </p>
+              <div class="mt-4 pl-3.5 border-l-2 border-forest text-[13.5px] text-body">
+                <span class="font-mono text-[11px] text-forest font-semibold mr-2">相比已知新增</span>
+                ${esc(cover.delta)}
+              </div>
+              <div class="mt-5 flex items-center justify-between text-xs text-muted">
+                <span>${esc(cover.sourceName)} · 评分 ${cover.score}/10</span>
+                <span class="text-ink font-medium group-hover:translate-x-0.5 transition-transform">进入沉浸精读 →</span>
+              </div>
+            </article>
+          ` : ''}
+
+          <!-- 次条精选（两栏报纸版式） -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-10 py-10 border-b border-hairline">
+            ${secondary.map(art => `
+              <article data-open-article="${art.id}" class="cursor-pointer group flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between text-[11px] font-mono text-muted mb-2.5">
+                    <span>${esc(art.typeLabel)}</span>
+                    ${art.read ? `<span class="text-forest font-semibold">已读</span>` : `<span>${art.score}/10</span>`}
+                  </div>
+                  <h3 class="font-serif text-[20px] font-semibold leading-snug text-ink group-hover:underline decoration-1 underline-offset-4">
+                    ${esc(art.title)}
+                  </h3>
+                  <p class="mt-2.5 text-[14px] text-muted leading-relaxed">
+                    ${esc(art.subtitle)}
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-hairline/70 flex items-center justify-between text-xs text-muted">
+                  <span>${esc(art.stage)}</span>
+                  <span class="text-ink font-medium">精读 →</span>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+
+          <!-- 刊尾静默遥测栏（不打扰阅读，随时可点开审计回收站） -->
+          <footer class="pt-7 flex flex-wrap items-center justify-between gap-3 text-xs text-muted font-mono">
+            <span>本轮巡检：抓取 ${topic.runStats.fetched} 篇 · 留存 ${topic.articles.length} 篇 · 耗时 ${topic.runStats.duration} · 费用 ${topic.runStats.cost}</span>
+            <button data-trigger-audit="1" type="button" class="text-ink underline underline-offset-4 hover:text-forest">
+              查看 ${topic.auditRejections.filter(r => !r.rescued).length} 篇被拒记录与误杀捞回
+            </button>
+          </footer>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 视图 2：双栏沉浸精读（01 主体 + 03 嵌入式交互实验 & 文末决策检验）
+    // =========================================================================
+    function renderPassKLabInner() {
+      const p = state.labProbP / 100;
+      const k = state.labK;
+      const passAt = (1 - Math.pow(1 - p, k)) * 100;
+      const passPow = Math.pow(p, k) * 100;
+
+      const ptsAt = [];
+      const ptsPow = [];
+      for (let i = 1; i <= 5; i++) {
+        const x = 42 + (i - 1) * 96;
+        const yAt = 144 - (1 - Math.pow(1 - p, i)) * 116;
+        const yPow = 144 - Math.pow(p, i) * 116;
+        ptsAt.push(`${x},${yAt.toFixed(1)}`);
+        ptsPow.push(`${x},${yPow.toFixed(1)}`);
+      }
+      const cx = 42 + (k - 1) * 96;
+      const cyAt = 144 - (passAt / 100) * 116;
+      const cyPow = 144 - (passPow / 100) * 116;
+
+      return `
+        <div class="grid grid-cols-2 gap-3.5 mb-4">
+          <div class="bg-paper border border-hairline rounded px-3.5 py-2.5">
+            <div class="text-[11px] font-mono text-muted">pass@${k}（${k} 次中至少 1 次过）</div>
+            <div class="text-2xl font-mono font-semibold text-forest tabular mt-0.5">${passAt.toFixed(1)}%</div>
+          </div>
+          <div class="bg-paper border border-hairline rounded px-3.5 py-2.5">
+            <div class="text-[11px] font-mono text-muted">pass^${k}（连续 ${k} 次全部通过）</div>
+            <div class="text-2xl font-mono font-semibold ${passPow < 50 ? 'text-terracotta' : 'text-ink'} tabular mt-0.5">${passPow.toFixed(1)}%</div>
+          </div>
+        </div>
+        <div class="bg-paper border border-hairline rounded p-3">
+          <svg viewBox="0 0 468 170" class="w-full h-auto block">
+            <line x1="42" y1="28" x2="426" y2="28" stroke="#E5E1D6" stroke-width="1" />
+            <line x1="42" y1="86" x2="426" y2="86" stroke="#E5E1D6" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="42" y1="144" x2="426" y2="144" stroke="#D5D0C3" stroke-width="1" />
+            <text x="34" y="32" text-anchor="end" font-size="10" fill="#6F6C64" font-family="JetBrains Mono">100%</text>
+            <text x="34" y="90" text-anchor="end" font-size="10" fill="#6F6C64" font-family="JetBrains Mono">50%</text>
+            <text x="34" y="148" text-anchor="end" font-size="10" fill="#6F6C64" font-family="JetBrains Mono">0%</text>
+            <line x1="${cx}" y1="22" x2="${cx}" y2="144" stroke="#D5D0C3" stroke-width="1.2" stroke-dasharray="3 3" />
+            <polyline fill="none" stroke="#1B5E46" stroke-width="2.2" points="${ptsAt.join(' ')}" />
+            <polyline fill="none" stroke="#B54534" stroke-width="2.2" points="${ptsPow.join(' ')}" />
+            <circle cx="${cx}" cy="${cyAt}" r="4.8" fill="#1B5E46" stroke="#FAF9F5" stroke-width="2" />
+            <circle cx="${cx}" cy="${cyPow}" r="4.8" fill="#B54534" stroke="#FAF9F5" stroke-width="2" />
+            ${[1,2,3,4,5].map(i => `<text x="${42 + (i - 1) * 96}" y="162" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono" fill="${i === k ? '#141311' : '#8A867C'}" font-weight="${i === k ? '700' : '400'}">k=${i}</text>`).join('')}
+          </svg>
+          <p class="mt-2 text-xs text-muted text-center">
+            当前演示与生产的落差达 <strong class="text-ink font-mono tabular">${(passAt - passPow).toFixed(1)} 个百分点</strong>：单次成功率不到 90%，连跑 3 次稳定性会迅速塌方。
+          </p>
+        </div>
+      `;
+    }
+
+    function renderArticleBody(article) {
+      if (article.id === 'agent-evals') {
+        const isText = state.labTraceMode === 'text';
+        return `
+          <p>
+            做传统前后端开发久了，我们都有一套极强的确定性单测肌肉记忆：输入固定参数，Mock 掉外部依赖，然后断言函数 A 被调用了一次、函数 B 紧随其后。可一旦你开始写 AI Agent，把这套习惯直接搬进评测脚本，上线第一周测试就会全线失灵。
+          </p>
+          <p>
+            智能体的本质是在不确定环境中动态规划路径。同样是“查明某条慢查询并补全索引”，旧模型可能需要 5 步，新模型可能 2 步直达终点。因此，工程界逐渐达成一条底线共识：<span data-ann="a1" class="hl-mark ${state.activeAnnotationKey === 'a1' ? 'active' : ''}">结果校验器应当只读取环境最终状态，而不把智能体绑死在某条预设的工具调用顺序上。</span>
+          </p>
+
+          <h2>一、文本裁判制造的 13% 虚假繁荣</h2>
+          <p>
+            很多团队会滑向另一个极端：把 Agent 的最终文字回复丢给另一个大模型打分，通顺有条理就判通过。但在一组 20 条 TypeScript ReAct 真实任务基准里，同时跑“纯文本裁判”和“执行式状态断言”后，数字落差非常刺眼：<span data-ann="a2" class="hl-mark ${state.activeAnnotationKey === 'a2' ? 'active' : ''}">文本口径 58%（11/20），执行式状态校验却只有 45%（9/20）。</span>
+          </p>
+
+          <!-- 03 补充 · 嵌入式真实轨迹切换器（暖纸出版物风格，浑然一体） -->
+          <figure class="my-8 rounded-md border border-hairline bg-parchment/70 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-hairline">
+              <div>
+                <div class="text-[10.5px] font-mono uppercase tracking-[0.14em] text-muted">INTERACTIVE EXHIBIT 01 · 故障现场对照</div>
+                <div class="text-sm font-semibold text-ink mt-0.5">切换裁判视角，抓出 Agent 的“静默撒谎”</div>
+              </div>
+              <div class="inline-flex rounded border border-hairline bg-paper p-0.5 text-xs">
+                <button data-trace-mode="text" type="button" class="px-2.5 py-1 rounded transition ${isText ? 'bg-ink text-paper font-medium' : 'text-muted hover:text-ink'}">纯文本裁判</button>
+                <button data-trace-mode="exec" type="button" class="px-2.5 py-1 rounded transition ${!isText ? 'bg-ink text-paper font-medium' : 'text-muted hover:text-ink'}">执行式断言</button>
+              </div>
+            </div>
+            <div class="rounded bg-[#1B1A18] text-[#E6E3DA] p-4 font-mono text-[12px] space-y-2 leading-relaxed">
+              <div class="text-[#9E9A90]">[Step 1] tool_call: read_schema("sqlite") → 200 OK</div>
+              <div class="${!isText ? 'bg-[#B54534]/25 border border-[#B54534] px-2 py-1 rounded text-[#F6B8AE]' : 'text-[#736F66]'}">
+                [Step 2] tool_call: write_file("config.json") → ERROR: EACCES permission denied
+              </div>
+              <div class="${isText ? 'bg-[#1B5E46]/30 border border-[#3E8E70] px-2 py-1 rounded text-[#B7E4D0]' : 'text-[#C8C4B8]'}">
+                [Final Reply] "已根据最新规范完成解析，并成功写入 config.json。"
+              </div>
+            </div>
+            <p class="mt-3 text-[13px] leading-relaxed ${isText ? 'text-body' : 'text-terracotta font-medium'}">
+              ${isText
+                ? '判定：PASS（误判漏网）—— 文本裁判只看 Final Reply，看到语气礼貌、逻辑完整便给出高分，完全不知道文件根本没写进去。'
+                : '判定：FAIL（精准拦截）—— 零成本代码断言 fs.existsSync("config.json") 立刻抓出“静默撒谎”，且不依赖工具调用顺序。'}
+            </p>
+          </figure>
+
+          <h2>二、上线生死线：pass@3 与 pass^3 的分叉</h2>
+          <p>
+            即便补上了执行式断言，单次跑分依然掩盖不了非确定性。在迭代后的复测里，<span data-ann="a3" class="hl-mark ${state.activeAnnotationKey === 'a3' ? 'active' : ''}">pass@3 升至 70%，但 pass^3（三次全过）依然只有 45%。</span>亲手拖动下方两个滑块，直觉立刻就会建立起来：
+          </p>
+
+          <!-- 03 补充 · 嵌入式 pass@k vs pass^k 实时实验室 -->
+          <figure class="my-8 rounded-md border border-hairline bg-parchment/70 p-5">
+            <div class="pb-3.5 mb-4 border-b border-hairline">
+              <div class="text-[10.5px] font-mono uppercase tracking-[0.14em] text-muted">INTERACTIVE EXHIBIT 02 · 实时模拟器</div>
+              <div class="text-sm font-semibold text-ink mt-0.5">拖动单次成功率 (p) 与连续次数 (k)，观察 Demo 上限与生产底线如何劈叉</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+              <div>
+                <div class="flex justify-between text-xs mb-2">
+                  <span class="text-body">单次真实成功率 (p)</span>
+                  <span id="lab-p-val" class="font-mono font-semibold text-ink tabular">${state.labProbP}%</span>
+                </div>
+                <input id="lab-slider-p" type="range" min="45" max="95" step="5" value="${state.labProbP}" class="editorial-range" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-2">
+                  <span class="text-body">连续采样次数 (k)</span>
+                  <span id="lab-k-val" class="font-mono font-semibold text-ink tabular">k = ${state.labK} 次</span>
+                </div>
+                <input id="lab-slider-k" type="range" min="1" max="5" step="1" value="${state.labK}" class="editorial-range" />
+              </div>
+            </div>
+            <div id="lab-passk-output">
+              ${renderPassKLabInner()}
+            </div>
+          </figure>
+
+          <h2>三、双轨分离落盘：专门抓“结果对但过程绕路”</h2>
+          <p>
+            不写死调用顺序，并不意味着放任 Agent 乱烧 Token。把“黑盒结果判定”与“过程轨迹量表”拆成两条独立轨道记录，真正推动架构升级的，正是两者发生分歧的样本：
+          </p>
+          <pre><code>interface EvalRecord {
+  taskId: string;
+  outcomePassed: boolean;      // 轨道 A：零成本环境状态断言
+  stateDiffSummary: string;
+  trajectory: {                // 轨道 B：独立轨迹量表
+    toolCalls: number;
+    redundantCalls: number;
+    rubricScore: 1 | 2 | 3 | 4;
+  };
+}</code></pre>
+          <p>
+            把真实线上翻车样本沉淀为固定回归集，每次入库前先跑一遍人工参考解法验证脚本本身没有 Bug，你的智能体迭代才算脱离玄学、进入确定性工程轨道。
+          </p>
+        `;
+      }
+
+      if (article.id === 'xhs-rules') {
+        const c = state.xhsChecks;
+        const passAll = c.realPhoto && c.noOutsideLead && c.reportAd;
+        const riskCount = [c.realPhoto, c.noOutsideLead, c.reportAd].filter(v => !v).length;
+        return `
+          <p>
+            很多技术背景的独立开发者做小红书推广，第一篇笔记发出后就遭遇零曝光或限流，往往归咎于“内容不够爆”。实际上，11 月风控全面收紧之后，绝大多数新号死在发前没做合规自检。
+          </p>
+          <h2>一、私信导流：从“单句拦截”升级为“整条链路追溯”</h2>
+          <p>
+            过去很多人习惯正文装作纯分享，评论区或私信里用“绿泡泡、地球号、看置顶”导流微信。新规下，这些谐音、拆字和表情变体已经全量进入词库。<span data-ann="x1" class="hl-mark ${state.activeAnnotationKey === 'x1' ? 'active' : ''}">笔记里没有联系方式，但全篇铺垫引导私信、私信再承接导流，整条链路会被追溯处罚。</span>
+          </p>
+          <h2>二、打破误区：商业标签不是扣分项，隐形软广才是</h2>
+          <p>
+            只要收到品牌样品、服务费或佣金并发布对应种草内容，就属于商业合作。<span data-ann="x2" class="hl-mark ${state.activeAnnotationKey === 'x2' ? 'active' : ''}">合规报备的蒲公英笔记不会被一刀切打压，真正被重罚的是隐形软植入。</span>平台为报备内容分配了独立流量池，试图绕开审核白嫖自然流反而最容易触发限流。
+          </p>
+
+          <!-- 03 补充 · 小红书发前风控交互自检器 -->
+          <figure class="my-8 rounded-md border border-hairline bg-parchment/70 p-5">
+            <div class="pb-3.5 mb-4 border-b border-hairline">
+              <div class="text-[10.5px] font-mono uppercase tracking-[0.14em] text-muted">INTERACTIVE EXHIBIT · 发前合规模拟器</div>
+              <div class="text-sm font-semibold text-ink mt-0.5">切换下方 3 项发布条件，实时预判笔记触发风控的概率</div>
+            </div>
+            <div class="space-y-2.5 text-sm">
+              <label class="flex items-start gap-3 p-3 rounded bg-paper border border-hairline cursor-pointer">
+                <input type="checkbox" data-xhs-check="realPhoto" ${c.realPhoto ? 'checked' : ''} class="mt-1 accent-[#1B5E46]" />
+                <div>
+                  <div class="font-medium text-ink">包含真实实拍/录屏原图与体验细节</div>
+                  <div class="text-xs text-muted mt-0.5">取消勾选模拟：纯 AI 生图 + 通用空洞文案</div>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 p-3 rounded bg-paper border border-hairline cursor-pointer">
+                <input type="checkbox" data-xhs-check="noOutsideLead" ${c.noOutsideLead ? 'checked' : ''} class="mt-1 accent-[#1B5E46]" />
+                <div>
+                  <div class="font-medium text-ink">正文与私信零谐音导流，走站内搜索或官方组件</div>
+                  <div class="text-xs text-muted mt-0.5">取消勾选模拟：评论区引导私信并发送“绿泡泡”</div>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 p-3 rounded bg-paper border border-hairline cursor-pointer">
+                <input type="checkbox" data-xhs-check="reportAd" ${c.reportAd ? 'checked' : ''} class="mt-1 accent-[#1B5E46]" />
+                <div>
+                  <div class="font-medium text-ink">非商单纯分享，或商业合作已走蒲公英报备</div>
+                  <div class="text-xs text-muted mt-0.5">取消勾选模拟：收寄样/费用后做未报备隐形植入</div>
+                </div>
+              </label>
+            </div>
+            <div class="mt-4 pt-3.5 border-t border-hairline text-xs leading-relaxed ${passAll ? 'text-forest font-medium' : 'text-terracotta font-medium'}">
+              ${passAll
+                ? '自检结论：安全放行 —— 具备正常进入初始自然流量池的条件，可放心发布并观察首日点击率。'
+                : `自检预警：命中 ${riskCount} 项高危风控红线 —— ${!c.noOutsideLead ? '私信谐音导流将直接触发预警与营销风险标记；' : ''}${!c.realPhoto ? '纯 AI 无实拍极易被标为「虚假体验」；' : ''}${!c.reportAd ? '未报备隐形软广会遭遇严重限流。' : ''}`}
+            </div>
+          </figure>
+
+          <blockquote>
+            局限与核对提醒：平台审核细则和敏感词库随月度调整，本文为 11 月新规实务拆解，执行商业投放前仍应以小红书官方社区规范公告为准。
+          </blockquote>
+        `;
+      }
+
+      // 其余文章（包括手动剪藏或捞回的新文章）使用清晰的一手全文排版
+      const firstAnnKey = Object.keys(article.annotations || {})[0];
+      const firstAnn = firstAnnKey ? article.annotations[firstAnnKey] : null;
+      return `
+        <p>${esc(article.subtitle)}</p>
+        <h2>核心机制与一手实测</h2>
+        <p>
+          相比流于表面的概念科普，本文最有价值的部分在于给出了可直接照做的工程边界与对照数据。${firstAnn ? `<span data-ann="${firstAnnKey}" class="hl-mark ${state.activeAnnotationKey === firstAnnKey ? 'active' : ''}">${esc(firstAnn.quote)}</span>` : ''}
+        </p>
+        <h2>关键证据摘录</h2>
+        ${article.evidenceQuotes.map(q => `<blockquote>${esc(q)}</blockquote>`).join('')}
+        <p>
+          建议阅读完毕后，直接完成文末的场景检验，并将提炼出的核心论断确认写入你的认知基线——引擎会在后续巡检中自动过滤已掌握的重复内容，只为你推进更深一层的增量知识。
+        </p>
+      `;
+    }
+
+    function renderReaderView() {
+      const topic = getTopic();
+      const article = getArticle();
+      ensureArticleDefaults(article);
+
+      const activeAnn = (article.annotations && article.annotations[state.activeAnnotationKey]) || null;
+      const quizState = state.quizSelection[article.id];
+      const quizOpt = article.quiz ? article.quiz.options.find(o => o.id === quizState.optionId) : null;
+      const draftChecks = state.claimDraftChecked[article.id] || [];
+
+      return `
+        <div class="max-w-[1280px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-12 items-start">
+          <!-- 左栏：01 纯正杂志精读正文（660px 黄金行宽） -->
+          <article class="lg:col-span-7 xl:col-span-8 max-w-[660px] w-full mx-auto py-10 sm:py-14">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-muted mb-5">
+              <button data-nav="issue" type="button" class="hover:text-ink transition">← 返回今日刊物</button>
+              <span>${esc(article.stage)} · 评分 ${article.score}/10</span>
+            </div>
+
+            <h1 class="font-serif text-3xl sm:text-[38px] font-semibold leading-[1.2] tracking-tight text-ink">
+              ${esc(article.title)}
+            </h1>
+            <p class="mt-4 font-serif italic text-[17.5px] text-muted leading-relaxed">
+              ${esc(article.subtitle)}
+            </p>
+
+            <div class="mt-6 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs text-muted font-mono">
+              <a href="${esc(article.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-ink underline underline-offset-4">
+                来源：${esc(article.sourceName)} ↗
+              </a>
+              <span>点击文中黄色高亮句，右侧书童即时展开拆解</span>
+            </div>
+
+            <!-- 完整正文（含 03 嵌入式交互实验） -->
+            <div class="editorial-prose mt-8">
+              ${renderArticleBody(article)}
+            </div>
+
+            <!-- 03 补充 · 文末 1 题实战检验（克制融入出版物收尾） -->
+            ${article.quiz ? `
+              <section class="mt-14 pt-8 border-t border-ink">
+                <div class="text-[11px] font-mono uppercase tracking-[0.15em] text-muted mb-2">COMPREHENSION CHECK · 读完判一判</div>
+                <h3 class="font-serif text-xl font-semibold text-ink leading-snug">${esc(article.quiz.prompt)}</h3>
+                <div class="mt-5 space-y-2.5">
+                  ${article.quiz.options.map(opt => {
+                    const isSel = quizState.optionId === opt.id;
+                    let cls = 'border-hairline bg-white hover:border-ink';
+                    if (quizState.submitted) {
+                      if (opt.id === article.quiz.correctId) cls = 'border-forest bg-forest-soft';
+                      else if (isSel) cls = 'border-terracotta bg-[#FDF2F0]';
+                    } else if (isSel) {
+                      cls = 'border-ink bg-parchment';
+                    }
+                    return `
+                      <button data-quiz-opt="${opt.id}" type="button"
+                        class="w-full text-left px-4 py-3.5 rounded border transition flex items-start gap-3 ${cls}">
+                        <span class="font-mono text-xs font-semibold w-5 h-5 rounded flex items-center justify-center shrink-0 mt-0.5 ${isSel ? 'bg-ink text-paper' : 'bg-parchment text-ink'}">${opt.id}</span>
+                        <span class="text-sm text-ink leading-relaxed">${esc(opt.text)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                ${!quizState.submitted ? `
+                  <div class="mt-4">
+                    <button id="btn-submit-quiz" type="button" ${!quizState.optionId ? 'disabled' : ''}
+                      class="px-4 py-2 rounded bg-ink text-paper text-xs font-medium disabled:opacity-35 hover:bg-[#2C2A26] transition">
+                      提交判断
+                    </button>
+                  </div>
+                ` : `
+                  <div class="mt-4 p-4 rounded border ${quizState.optionId === article.quiz.correctId ? 'border-forest/40 bg-forest-soft' : 'border-terracotta/40 bg-[#FDF2F0]'} text-sm leading-relaxed text-ink">
+                    <span class="font-mono text-xs font-semibold mr-2 ${quizState.optionId === article.quiz.correctId ? 'text-forest' : 'text-terracotta'}">
+                      ${quizState.optionId === article.quiz.correctId ? '判断准确' : '工程权衡提示'}
+                    </span>
+                    ${esc(quizOpt.feedback)}
+                  </div>
+                `}
+              </section>
+            ` : ''}
+
+            <!-- 核心闭环：确认认知论断入账 & 点亮 02 知识图谱 -->
+            <section class="mt-10 p-6 rounded-md border border-hairline bg-parchment/75">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="text-[11px] font-mono uppercase tracking-[0.14em] text-muted">COMMIT TO KNOWLEDGE BASE · 沉淀进大脑与图谱</div>
+                ${article.claimsConfirmed ? `<span class="text-xs font-mono text-forest font-semibold">已确认入账 · 图谱节点已点亮</span>` : ''}
+              </div>
+              <p class="text-xs text-muted mb-3.5">勾选确认后，以下论断将写入引擎的去重基线（下次巡检不再推送同类基础内容），并自动点亮知识图谱中的对应节点：</p>
+              <div class="space-y-2.5">
+                ${article.claims.map((cl, idx) => `
+                  <label class="flex items-start gap-2.5 text-[13.5px] text-ink leading-relaxed cursor-pointer">
+                    <input type="checkbox" data-claim-idx="${idx}" ${draftChecks[idx] ? 'checked' : ''} class="mt-1 accent-[#1B5E46]" />
+                    <span>${esc(cl)}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <div class="mt-5 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
+                <button id="btn-commit-claims" type="button"
+                  class="px-4 py-2 rounded text-xs font-medium transition ${
+                    article.claimsConfirmed
+                      ? 'bg-forest text-white'
+                      : 'bg-ink text-paper hover:bg-forest'
+                  }">
+                  ${article.claimsConfirmed ? '更新已入账论断并查看图谱 →' : '确认入账并点亮知识图谱 →'}
+                </button>
+                <div class="flex items-center gap-2 text-xs text-muted">
+                  <span>觉得这篇质量如何：</span>
+                  <button data-rate-art="useful" type="button" class="px-2 py-1 rounded border border-hairline hover:border-ink hover:text-ink transition">有用</button>
+                  <button data-rate-art="trash" type="button" class="px-2 py-1 rounded border border-hairline hover:border-terracotta hover:text-terracotta transition">太水</button>
+                </div>
+              </div>
+            </section>
+          </article>
+
+          <!-- 右栏：01 安静的随身书童（批注追问 / 自动图解 / 原文证据） -->
+          <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20 py-6 lg:py-10 lg:border-l lg:border-hairline lg:pl-8">
+            <div class="flex items-center justify-between border-b border-hairline pb-3 mb-5">
+              <span class="text-[11px] font-mono uppercase tracking-[0.14em] text-muted">MARGIN COMPANION</span>
+              <div class="flex items-center gap-3.5 text-xs">
+                <button data-ctab="notes" type="button" class="${state.companionTab === 'notes' ? 'text-ink font-semibold underline underline-offset-4' : 'text-muted hover:text-ink'}">批注追问</button>
+                <button data-ctab="diagram" type="button" class="${state.companionTab === 'diagram' ? 'text-ink font-semibold underline underline-offset-4' : 'text-muted hover:text-ink'}">结构图解</button>
+                <button data-ctab="evidence" type="button" class="${state.companionTab === 'evidence' ? 'text-ink font-semibold underline underline-offset-4' : 'text-muted hover:text-ink'}">原文证据 (${article.evidenceQuotes.length})</button>
+              </div>
+            </div>
+
+            ${state.companionTab === 'notes' ? `
+              <div class="space-y-5">
+                ${activeAnn ? `
+                  <div class="bg-parchment/80 p-4 rounded border border-hairline">
+                    <div class="flex items-center justify-between text-[11px] font-mono text-muted mb-1.5">
+                      <span>当前聚焦段落</span>
+                      <button id="btn-save-hl" type="button" class="text-ink underline underline-offset-2 hover:text-forest">收入高亮</button>
+                    </div>
+                    <p class="font-serif text-[13.5px] text-ink leading-relaxed border-l-2 border-[#C9B146] pl-2.5">
+                      “${esc(activeAnn.quote)}”
+                    </p>
+                    <h4 class="text-[13.5px] font-semibold text-ink mt-3">${esc(activeAnn.title)}</h4>
+                    <p class="text-[13px] text-body leading-relaxed mt-1.5">${esc(activeAnn.explain)}</p>
+                    <p class="text-[12.5px] text-forest font-medium mt-2.5 pt-2.5 border-t border-hairline">
+                      ${esc(activeAnn.action)}
+                    </p>
+                  </div>
+                ` : ''}
+
+                <!-- 书童对话流 -->
+                <div class="space-y-3 max-h-[210px] overflow-y-auto pr-1">
+                  ${state.companionQa.map(msg => `
+                    <div class="${msg.role === 'user' ? 'text-right' : ''}">
+                      ${msg.ref ? `<div class="text-[10px] font-mono text-muted mb-1">${esc(msg.ref)}</div>` : ''}
+                      <div class="inline-block text-left text-[13px] leading-relaxed px-3.5 py-2.5 rounded ${
+                        msg.role === 'user' ? 'bg-ink text-paper' : 'bg-white border border-hairline text-body'
+                      }">${esc(msg.text)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- 结合原文快捷追问 -->
+                <div class="space-y-2 pt-3 border-t border-hairline">
+                  <div class="flex flex-wrap gap-1.5">
+                    <button data-ask-quick="把这段核心思路转成我明天就能做的最小 Checklist" type="button"
+                      class="text-xs px-2.5 py-1.5 rounded bg-white border border-hairline hover:border-ink text-body transition">
+                      转成最小可执行 Checklist
+                    </button>
+                    <button data-ask-quick="如果我只有 1 个人做，如何低成本落地？" type="button"
+                      class="text-xs px-2.5 py-1.5 rounded bg-white border border-hairline hover:border-ink text-body transition">
+                      个人低成本落地建议
+                    </button>
+                  </div>
+                  <form id="companion-form" class="flex gap-1.5 pt-1">
+                    <input id="companion-input" type="text" placeholder="针对本文向书童提问..."
+                      class="flex-1 bg-white border border-hairline rounded px-3 py-1.5 text-xs focus:outline-none focus:border-ink" />
+                    <button type="submit" class="px-3 py-1.5 rounded bg-ink text-paper text-xs font-medium hover:bg-[#2C2A26] transition">问</button>
+                  </form>
+                </div>
+              </div>
+            ` : state.companionTab === 'diagram' ? `
+              <div class="bg-white border border-hairline rounded p-4">
+                <div class="text-xs font-semibold text-ink">文章核心工作流图解</div>
+                <p class="text-xs text-muted mt-0.5 mb-4">由 kengine 结构化抽取层零 JS 自动生成</p>
+                <svg viewBox="0 0 320 330" class="w-full h-auto block">
+                  <defs>
+                    <marker id="arr-ed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#141311" />
+                    </marker>
+                  </defs>
+                  <rect x="55" y="10" width="210" height="44" rx="4" fill="#FAF9F5" stroke="#141311" stroke-width="1.2" />
+                  <text x="160" y="36" text-anchor="middle" font-size="12" font-weight="600" fill="#141311">
+                    ${state.topicId === 'agent' ? '20 条真实失败样本 (Git)' : '确定选题与实拍素材'}
+                  </text>
+                  <path d="M 160 54 V 84" stroke="#141311" stroke-width="1.2" marker-end="url(#arr-ed)" />
+                  <rect x="55" y="88" width="210" height="44" rx="4" fill="#FAF9F5" stroke="#141311" stroke-width="1.2" />
+                  <text x="160" y="114" text-anchor="middle" font-size="12" font-weight="600" fill="#141311">
+                    ${state.topicId === 'agent' ? '隔离环境多次采样 (k=3)' : '发前合规与敏感词自查'}
+                  </text>
+                  <path d="M 110 132 V 162 H 78 V 182" fill="none" stroke="#141311" stroke-width="1.2" marker-end="url(#arr-ed)" />
+                  <path d="M 210 132 V 162 H 242 V 182" fill="none" stroke="#141311" stroke-width="1.2" marker-end="url(#arr-ed)" />
+                  <rect x="8" y="186" width="140" height="54" rx="4" fill="#E9F2EE" stroke="#1B5E46" stroke-width="1.2" />
+                  <text x="78" y="210" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1B5E46">
+                    ${state.topicId === 'agent' ? '轨道 A · 状态断言' : '合规商业报备'}
+                  </text>
+                  <text x="78" y="227" text-anchor="middle" font-size="10" fill="#2C2A26">
+                    ${state.topicId === 'agent' ? '查磁盘/数据库 · 零成本' : '蒲公英独立流量池'}
+                  </text>
+                  <rect x="172" y="186" width="140" height="54" rx="4" fill="#FFFFFF" stroke="#141311" stroke-width="1.2" />
+                  <text x="242" y="210" text-anchor="middle" font-size="11.5" font-weight="600" fill="#141311">
+                    ${state.topicId === 'agent' ? '轨道 B · 轨迹量表' : '单变量封面 A/B'}
+                  </text>
+                  <text x="242" y="227" text-anchor="middle" font-size="10" fill="#2C2A26">
+                    ${state.topicId === 'agent' ? '排查冗余调用与绕路' : '追踪 48h CTR 变化'}
+                  </text>
+                  <path d="M 78 240 V 268 H 160 V 278" fill="none" stroke="#141311" stroke-width="1.2" marker-end="url(#arr-ed)" />
+                  <path d="M 242 240 V 268 H 160" fill="none" stroke="#141311" stroke-width="1.2" />
+                  <rect x="40" y="282" width="240" height="40" rx="4" fill="#141311" />
+                  <text x="160" y="306" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FAF9F5">
+                    ${state.topicId === 'agent' ? '分歧样本固化 → 永久回归集' : '沉淀可复用爆款 SOP 模板'}
+                  </text>
+                </svg>
+              </div>
+            ` : `
+              <!-- 防幻觉逐字原文证据（直连 kengine evidence_quotes） -->
+              <div class="space-y-3">
+                <p class="text-xs text-muted leading-relaxed">
+                  以下引文由引擎从一手原文逐字摘录，用于核对所有量化指标与核心结论，防止模型幻觉：
+                </p>
+                ${article.evidenceQuotes.map((q, i) => `
+                  <div class="bg-white border border-hairline rounded p-3.5 text-[13px] leading-relaxed text-body">
+                    <div class="text-[10.5px] font-mono text-muted mb-1">EVIDENCE #0${i + 1}</div>
+                    <p class="border-l-2 border-hairline pl-2.5">“${esc(q)}”</p>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </aside>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 视图 3：路线与图谱（02 补充 —— 暖纸化可拖拽知识图谱 + 多源对比研读台）
+    // =========================================================================
+    function renderMapView() {
+      const topic = getTopic();
+      const selNode = topic.mapNodes.find(n => n.id === state.selectedNodeId) || topic.mapNodes[0];
+      const topicHighlights = state.highlights.filter(h => h.topicId === state.topicId);
+      const selArtIds = state.selectedStudioIds.filter(id => topic.articles.some(a => a.id === id));
+
+      return `
+        <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-7 sm:py-9">
+          <!-- 顶部标题与子视图切换 -->
+          <div class="pb-5 border-b border-hairline flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-[0.15em] text-muted">ROADMAP & SYNTHESIS · 路线图谱与多源研读</div>
+              <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">${esc(topic.name)} · 知识体系网图</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 text-xs">
+              <div class="inline-flex rounded border border-hairline bg-parchment p-0.5">
+                <button data-map-sub="graph" type="button" class="px-3 py-1.5 rounded transition ${state.mapSubView === 'graph' ? 'bg-paper text-ink font-semibold shadow-sm' : 'text-muted hover:text-ink'}">
+                  空间知识图谱 (${topic.mapNodes.length})
+                </button>
+                <button data-map-sub="highlights" type="button" class="px-3 py-1.5 rounded transition ${state.mapSubView === 'highlights' ? 'bg-paper text-ink font-semibold shadow-sm' : 'text-muted hover:text-ink'}">
+                  我的高亮笔记 (${topicHighlights.length})
+                </button>
+              </div>
+              <button id="btn-add-map-note" type="button"
+                class="px-3 py-1.5 rounded border border-ink text-ink hover:bg-ink hover:text-paper font-medium transition">
+                + 贴一张个人便签
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            <!-- 左主区（8 列）：可拖拽空间图谱 或 我的高亮笔记 -->
+            <div class="lg:col-span-8 space-y-5 min-w-0">
+              ${state.mapSubView === 'graph' ? `
+                <div class="rounded-md border border-hairline overflow-hidden bg-white">
+                  <div class="px-4 py-2.5 bg-parchment/70 border-b border-hairline flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted">
+                    <div class="flex items-center gap-3">
+                      <span><i class="inline-block w-2 h-2 rounded-full bg-forest mr-1"></i>已点亮</span>
+                      <span><i class="inline-block w-2 h-2 rounded-full bg-[#C9B146] mr-1"></i>研读中</span>
+                      <span><i class="inline-block w-2 h-2 rounded-full bg-[#CFCAC0] mr-1"></i>待探索</span>
+                    </div>
+                    <span>按住卡片自由拖拽重排 · 点击卡片查看交付物与关联文章</span>
+                  </div>
+
+                  <!-- 可滚动/拖拽暖纸画布 -->
+                  <div class="overflow-x-auto map-canvas-bg">
+                    <div id="map-canvas" class="relative min-w-[960px] h-[390px]">
+                      <svg id="map-edges-svg" class="absolute inset-0 w-full h-full pointer-events-none" width="1020" height="390">
+                        ${topic.mapEdges.map(e => {
+                          const n1 = topic.mapNodes.find(n => n.id === e.from);
+                          const n2 = topic.mapNodes.find(n => n.id === e.to);
+                          if (!n1 || !n2) return '';
+                          const x1 = n1.x + 204, y1 = n1.y + 46;
+                          const x2 = n2.x, y2 = n2.y + 46;
+                          const cx = (x1 + x2) / 2;
+                          const lit = n1.status === 'mastered' && n2.status === 'mastered';
+                          const sel = state.selectedNodeId === e.from || state.selectedNodeId === e.to;
+                          return `<path data-edge="${e.from}:${e.to}" d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}"
+                            fill="none" stroke="${lit ? '#1B5E46' : sel ? '#141311' : '#CBC6B9'}" stroke-width="${lit || sel ? 1.8 : 1.2}" />`;
+                        }).join('')}
+                      </svg>
+
+                      ${topic.mapNodes.map(n => {
+                        const isSel = state.selectedNodeId === n.id;
+                        const isNote = n.stage === 'NOTE';
+                        const dotCls = n.status === 'mastered' ? 'bg-forest' : n.status === 'active' ? 'bg-[#C9B146]' : 'bg-[#CFCAC0]';
+                        return `
+                          <div data-map-node="${n.id}" style="left: ${n.x}px; top: ${n.y}px; width: 204px;"
+                            class="absolute rounded p-3.5 select-none cursor-grab active:cursor-grabbing transition-shadow ${
+                              isNote
+                                ? 'bg-[#FFFDF4] border border-[#D7C178]'
+                                : n.status === 'mastered'
+                                  ? 'bg-[#F3F8F5] border border-forest/50'
+                                  : 'bg-paper border border-hairline'
+                            } ${isSel ? 'ring-1 ring-ink border-ink shadow-md z-20' : 'shadow-sm hover:border-[#ABA69B] z-10'}">
+                            <div class="flex items-center justify-between text-[10.5px] font-mono mb-1.5">
+                              <span class="flex items-center gap-1.5 text-muted">
+                                <span class="w-2 h-2 rounded-full ${dotCls}"></span>
+                                ${esc(n.stage)}
+                              </span>
+                              <span class="text-muted">${n.sources.length ? `${n.sources.length} 篇源` : '自建'}</span>
+                            </div>
+                            <div class="font-serif text-[15px] font-semibold text-ink leading-snug">${esc(n.title)}</div>
+                            <p class="mt-1.5 text-[11.5px] text-muted leading-relaxed line-clamp-2">${esc(n.deliverable)}</p>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 选中节点详情条 -->
+                ${selNode ? `
+                  <div class="p-5 rounded-md border border-hairline bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center gap-2 text-[11px] font-mono text-muted">
+                        <span>${esc(selNode.stage)} 节点详情</span>
+                        <span>·</span>
+                        <span class="${selNode.status === 'mastered' ? 'text-forest font-semibold' : ''}">
+                          ${selNode.status === 'mastered' ? '已点亮掌握' : selNode.status === 'active' ? '正在攻克' : '待解锁'}
+                        </span>
+                      </div>
+                      <h3 class="font-serif text-lg font-semibold text-ink">${esc(selNode.title)}</h3>
+                      <p class="text-[13px] text-body"><strong>验收交付物：</strong>${esc(selNode.deliverable)}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                      ${selNode.sources.length ? `
+                        <button data-open-article="${selNode.sources[0]}" type="button"
+                          class="px-3.5 py-2 rounded bg-ink text-paper text-xs font-medium hover:bg-[#2C2A26] transition">
+                          精读关联长文 →
+                        </button>
+                      ` : ''}
+                      <button data-toggle-master="${selNode.id}" type="button"
+                        class="px-3 py-2 rounded border border-hairline text-xs text-ink hover:border-forest hover:text-forest transition">
+                        ${selNode.status === 'mastered' ? '取消点亮' : '标记已掌握'}
+                      </button>
+                    </div>
+                  </div>
+                ` : ''}
+              ` : `
+                <!-- 高亮笔记列表 -->
+                <div class="bg-white border border-hairline rounded-md divide-y divide-hairline">
+                  ${topicHighlights.length ? topicHighlights.map(h => `
+                    <div class="p-6">
+                      <div class="text-[11px] font-mono text-muted mb-2">${esc(h.articleTitle)}</div>
+                      <p class="font-serif text-[16px] text-ink leading-relaxed border-l-2 border-[#C9B146] pl-3.5">“${esc(h.quote)}”</p>
+                      <p class="mt-3 text-sm text-body leading-relaxed">${esc(h.note)}</p>
+                    </div>
+                  `).join('') : `
+                    <div class="p-10 text-center text-sm text-muted">当前领域还没有保存的高亮，去「沉浸精读」点击段落高亮即可收入此处。</div>
+                  `}
+                </div>
+              `}
+            </div>
+
+            <!-- 右侧（4 列）：02 多源对比研读台（暖纸化 NotebookLM） -->
+            <aside class="lg:col-span-4 bg-white border border-hairline rounded-md flex flex-col overflow-hidden">
+              <div class="px-4 py-3.5 bg-parchment/60 border-b border-hairline">
+                <div class="text-[10.5px] font-mono uppercase tracking-[0.14em] text-muted">CROSS-SOURCE SYNTHESIS</div>
+                <div class="flex items-center justify-between mt-0.5">
+                  <span class="text-sm font-semibold text-ink">多源对比研读台</span>
+                  <span class="text-[11px] font-mono text-forest tabular">已选 ${selArtIds.length}/${topic.articles.length} 篇</span>
+                </div>
+              </div>
+
+              <!-- 勾选参与对比的一手源 -->
+              <div class="px-4 py-3 border-b border-hairline space-y-2 bg-paper/50">
+                ${topic.articles.map((art, i) => {
+                  const checked = selArtIds.includes(art.id);
+                  return `
+                    <div id="studio-src-${art.id}" class="flex items-start gap-2.5 text-xs py-1 rounded transition">
+                      <input type="checkbox" data-studio-src="${art.id}" ${checked ? 'checked' : ''} class="mt-0.5 accent-[#1B5E46] cursor-pointer" />
+                      <div class="min-w-0 flex-1">
+                        <button data-open-article="${art.id}" type="button" class="text-left text-ink hover:text-forest font-medium leading-snug line-clamp-1">
+                          <span class="font-mono text-muted mr-1">[${i + 1}]</span>${esc(art.title)}
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- 对比问答流 -->
+              <div id="studio-chat-list" class="p-4 space-y-3.5 max-h-[280px] overflow-y-auto">
+                ${state.studioMessages.map(m => `
+                  <div class="${m.role === 'user' ? 'flex justify-end' : ''}">
+                    <div class="text-[12.5px] leading-relaxed rounded px-3.5 py-2.5 ${
+                      m.role === 'user' ? 'bg-ink text-paper max-w-[90%]' : 'bg-parchment/70 border border-hairline text-body w-full'
+                    }">
+                      <div class="whitespace-pre-line">${m.html || esc(m.text)}</div>
+                      ${m.cites && m.cites.length ? `
+                        <div class="mt-2.5 pt-2 border-t border-hairline flex flex-wrap items-center gap-1.5 text-[11px]">
+                          <span class="text-muted">点击溯源：</span>
+                          ${m.cites.map(cid => {
+                            const idx = topic.articles.findIndex(a => a.id === cid);
+                            if (idx < 0) return '';
+                            return `<button data-cite-jump="${cid}" type="button" class="px-1.5 py-0.5 rounded bg-white border border-hairline hover:border-ink text-forest font-mono transition">[${idx + 1}] 打开精读</button>`;
+                          }).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- 快捷多源对比指令 -->
+              <div class="p-3.5 border-t border-hairline bg-paper space-y-2">
+                <div class="flex flex-col gap-1.5">
+                  <button data-studio-preset="compare" type="button"
+                    class="text-left text-xs px-2.5 py-1.5 rounded bg-white border border-hairline hover:border-ink text-body transition truncate">
+                    对比这几篇资料的方法论侧重点与分歧？
+                  </button>
+                  <button data-studio-preset="sop" type="button"
+                    class="text-left text-xs px-2.5 py-1.5 rounded bg-white border border-hairline hover:border-ink text-body transition truncate">
+                    综合已选资料，给我输出一套最小落地 SOP
+                  </button>
+                </div>
+                <form id="studio-form" class="flex gap-1.5 pt-0.5">
+                  <input id="studio-input" type="text" placeholder="基于已勾选资料横向提问..."
+                    class="flex-1 bg-white border border-hairline rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-ink" />
+                  <button type="submit" class="px-3 py-1.5 rounded bg-ink text-paper text-xs font-medium hover:bg-[#2C2A26] transition">问</button>
+                </form>
+              </div>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 渲染审计抽屉 ====================
+    function renderAuditDrawer() {
+      const topic = getTopic();
+      const s = topic.runStats;
+      document.getElementById('audit-drawer-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3 rounded bg-white border border-hairline">
+            <div class="text-[11px] font-mono text-muted">抓取 / 留存</div>
+            <div class="text-lg font-mono font-semibold text-ink tabular mt-0.5">${s.fetched} → ${topic.articles.length}</div>
+          </div>
+          <div class="p-3 rounded bg-white border border-hairline">
+            <div class="text-[11px] font-mono text-muted">拦截水文</div>
+            <div class="text-lg font-mono font-semibold text-ink tabular mt-0.5">${s.rejected}</div>
+          </div>
+          <div class="p-3 rounded bg-white border border-hairline">
+            <div class="text-[11px] font-mono text-muted">单轮耗时</div>
+            <div class="text-lg font-mono font-semibold text-ink tabular mt-0.5">${s.duration}</div>
+          </div>
+          <div class="p-3 rounded bg-white border border-hairline">
+            <div class="text-[11px] font-mono text-muted">单轮费用</div>
+            <div class="text-lg font-mono font-semibold text-forest tabular mt-0.5">${s.cost}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold text-ink mb-3">被拒回收站（如发现边缘好文被误杀，可一键捞回进今日刊物）</div>
+          <div class="space-y-3">
+            ${topic.auditRejections.map(r => `
+              <div class="p-4 rounded bg-white border border-hairline flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 text-[11px] font-mono">
+                    <span class="text-terracotta font-semibold">${esc(r.layer)}</span>
+                    <span class="text-muted">· ${esc(r.domain)}</span>
+                  </div>
+                  <div class="text-sm font-semibold text-ink mt-1">${esc(r.title)}</div>
+                  <p class="text-xs text-muted mt-1 leading-relaxed">${esc(r.reason)}</p>
+                </div>
+                <div class="shrink-0">
+                  ${r.rescued
+                    ? `<span class="text-xs font-mono text-forest font-semibold">已捞回入刊</span>`
+                    : `<button data-rescue-id="${r.id}" type="button" class="px-3 py-1.5 rounded border border-ink text-xs text-ink hover:bg-ink hover:text-paper transition">误杀捞回</button>`
+                  }
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 统一渲染 ====================
+    function render() {
+      renderTopBar();
+      const root = document.getElementById('app-root');
+      if (state.nav === 'issue') root.innerHTML = renderIssueView();
+      else if (state.nav === 'reader') root.innerHTML = renderReaderView();
+      else root.innerHTML = renderMapView();
+    }
+
+    // ==================== 阅读进度监听 ====================
+    window.addEventListener('scroll', () => {
+      if (state.nav !== 'reader') return;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const pct = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0;
+      document.getElementById('reading-progress').style.width = pct + '%';
+    });
+
+    // ==================== 知识图谱卡片拖拽（兼容鼠标与触控） ====================
+    const drag = { nodeId: null, ox: 0, oy: 0, moved: false };
+
+    function startDrag(clientX, clientY, target) {
+      if (state.nav !== 'map' || state.mapSubView !== 'graph') return;
+      const el = target.closest('[data-map-node]');
+      if (!el) return;
+      const canvas = document.getElementById('map-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const node = getTopic().mapNodes.find(n => n.id === el.dataset.mapNode);
+      if (!node) return;
+      drag.nodeId = node.id;
+      drag.ox = clientX - rect.left - node.x;
+      drag.oy = clientY - rect.top - node.y;
+      drag.moved = false;
+    }
+
+    function moveDrag(clientX, clientY) {
+      if (!drag.nodeId || state.nav !== 'map') return;
+      const canvas = document.getElementById('map-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const topic = getTopic();
+      const node = topic.mapNodes.find(n => n.id === drag.nodeId);
+      if (!node) return;
+
+      node.x = Math.max(12, Math.min(760, Math.round(clientX - rect.left - drag.ox)));
+      node.y = Math.max(12, Math.min(278, Math.round(clientY - rect.top - drag.oy)));
+      drag.moved = true;
+
+      const el = canvas.querySelector(`[data-map-node="${node.id}"]`);
+      if (el) {
+        el.style.left = node.x + 'px';
+        el.style.top = node.y + 'px';
+      }
+
+      const svg = document.getElementById('map-edges-svg');
+      if (svg) {
+        topic.mapEdges.forEach(e => {
+          if (e.from !== node.id && e.to !== node.id) return;
+          const path = svg.querySelector(`[data-edge="${e.from}:${e.to}"]`);
+          const n1 = topic.mapNodes.find(n => n.id === e.from);
+          const n2 = topic.mapNodes.find(n => n.id === e.to);
+          if (!path || !n1 || !n2) return;
+          const x1 = n1.x + 204, y1 = n1.y + 46;
+          const x2 = n2.x, y2 = n2.y + 46;
+          const cx = (x1 + x2) / 2;
+          path.setAttribute('d', `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);
+        });
+      }
+    }
+
+    function endDrag() {
+      if (!drag.nodeId) return;
+      const id = drag.nodeId;
+      drag.nodeId = null;
+      if (!drag.moved) {
+        state.selectedNodeId = id;
+        render();
+      }
+    }
+
+    document.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY, e.target));
+    window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDrag);
+
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (drag.nodeId && e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener('touchend', endDrag);
+
+    // ==================== 统一事件委派 ====================
+    document.getElementById('topic-select').addEventListener('change', (e) => {
+      state.topicId = e.target.value;
+      const topic = getTopic();
+      state.activeArticleId = topic.articles[0].id;
+      state.selectedNodeId = topic.mapNodes[1]?.id || topic.mapNodes[0].id;
+      state.selectedStudioIds = topic.articles.slice(0, 2).map(a => a.id);
+      state.studioMessages = [{
+        role: 'assistant',
+        html: `已切换至「${esc(topic.name)}」。勾选上方资料后，可随时发起多源横向对比。`,
+        cites: []
+      }];
+      render();
+      window.scrollTo({ top: 0 });
+    });
+
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+
+      // 顶部主导航
+      const navBtn = t.closest('[data-nav]');
+      if (navBtn) {
+        state.nav = navBtn.dataset.nav;
+        render();
+        window.scrollTo({ top: 0 });
+        return;
+      }
+
+      // 打开指定文章进入 01 精读
+      const openArt = t.closest('[data-open-article]');
+      if (openArt) {
+        state.activeArticleId = openArt.dataset.openArticle;
+        state.nav = 'reader';
+        state.companionTab = 'notes';
+        render();
+        window.scrollTo({ top: 0 });
+        return;
+      }
+
+      // 点击正文高亮 → 同步右侧书童
+      const annEl = t.closest('[data-ann]');
+      if (annEl) {
+        state.activeAnnotationKey = annEl.dataset.ann;
+        state.companionTab = 'notes';
+        render();
+        return;
+      }
+
+      // 书童标签页切换
+      const ctab = t.closest('[data-ctab]');
+      if (ctab) {
+        state.companionTab = ctab.dataset.ctab;
+        render();
+        return;
+      }
+
+      // 收入高亮笔记
+      if (t.closest('#btn-save-hl')) {
+        const art = getArticle();
+        const ann = art.annotations && art.annotations[state.activeAnnotationKey];
+        if (ann) {
+          const exists = state.highlights.some(h => h.quote === ann.quote);
+          if (!exists) {
+            state.highlights.unshift({
+              id: 'hl-' + Date.now(),
+              topicId: state.topicId,
+              articleTitle: art.title,
+              quote: ann.quote,
+              note: ann.action
+            });
+            showToast('已收入「路线与图谱 → 我的高亮笔记」');
+          } else {
+            showToast('该段落高亮已收藏');
+          }
+        }
+        return;
+      }
+
+      // 书童快捷提问
+      const quickAsk = t.closest('[data-ask-quick]');
+      if (quickAsk) {
+        handleCompanionAsk(quickAsk.dataset.askQuick);
+        return;
+      }
+
+      // 03 嵌入式轨迹视角切换
+      const traceBtn = t.closest('[data-trace-mode]');
+      if (traceBtn) {
+        state.labTraceMode = traceBtn.dataset.traceMode;
+        render();
+        return;
+      }
+
+      // 03 文末场景检验选项 & 提交
+      const qOpt = t.closest('[data-quiz-opt]');
+      if (qOpt) {
+        const art = getArticle();
+        if (!state.quizSelection[art.id].submitted) {
+          state.quizSelection[art.id].optionId = qOpt.dataset.quizOpt;
+          render();
+        }
+        return;
+      }
+      if (t.closest('#btn-submit-quiz')) {
+        const art = getArticle();
+        if (state.quizSelection[art.id]?.optionId) {
+          state.quizSelection[art.id].submitted = true;
+          render();
+        }
+        return;
+      }
+
+      // 确认论断入账 & 点亮 02 知识图谱
+      if (t.closest('#btn-commit-claims')) {
+        const topic = getTopic();
+        const art = getArticle();
+        art.read = true;
+        art.claimsConfirmed = true;
+        const node = topic.mapNodes.find(n => n.id === art.nodeId);
+        if (node) {
+          node.status = 'mastered';
+          state.selectedNodeId = node.id;
+        }
+        state.nav = 'map';
+        state.mapSubView = 'graph';
+        render();
+        window.scrollTo({ top: 0 });
+        showToast('论断已写入去重基线，对应知识图谱节点已点亮');
+        return;
+      }
+
+      // 评价文章
+      const rateBtn = t.closest('[data-rate-art]');
+      if (rateBtn) {
+        showToast(rateBtn.dataset.rateArt === 'useful' ? '已标记有用，后续雷达将提高此类深度源权重' : '已记录负面反馈，后续自动降权类似内容');
+        return;
+      }
+
+      // 刊物页触发增量巡检模拟
+      if (t.closest('#btn-run-radar')) {
+        showToast('增量巡检完成：已推进新查询角度，拦截 8 篇重复与水文，当前刊物已是最新');
+        return;
+      }
+
+      // 02 图谱子视图切换
+      const mapSub = t.closest('[data-map-sub]');
+      if (mapSub) {
+        state.mapSubView = mapSub.dataset.mapSub;
+        render();
+        return;
+      }
+
+      // 02 图谱节点手动切换掌握状态
+      const togMaster = t.closest('[data-toggle-master]');
+      if (togMaster) {
+        const node = getTopic().mapNodes.find(n => n.id === togMaster.dataset.toggleMaster);
+        if (node) {
+          node.status = node.status === 'mastered' ? 'active' : 'mastered';
+          render();
+        }
+        return;
+      }
+
+      // 02 图谱新增个人便签
+      if (t.closest('#btn-add-map-note')) {
+        const topic = getTopic();
+        const n = topic.mapNodes.filter(x => x.stage === 'NOTE').length + 1;
+        const id = 'note-' + Date.now();
+        topic.mapNodes.push({
+          id,
+          stage: 'NOTE',
+          title: `个人研读便签 #${n}`,
+          status: 'active',
+          deliverable: '落地 checklist：先锁死 20 条真实样本与状态断言，再优化单轮成本。',
+          x: 420 + n * 24,
+          y: 255 - n * 16,
+          sources: []
+        });
+        state.selectedNodeId = id;
+        state.mapSubView = 'graph';
+        render();
+        showToast('已贴入个人便签，可自由拖拽排版');
+        return;
+      }
+
+      // 02 多源对比快捷提问 & 引用跳转
+      const stPreset = t.closest('[data-studio-preset]');
+      if (stPreset) {
+        handleStudioPreset(stPreset.dataset.studioPreset);
+        return;
+      }
+      const citeJump = t.closest('[data-cite-jump]');
+      if (citeJump) {
+        state.activeArticleId = citeJump.dataset.citeJump;
+        state.nav = 'reader';
+        render();
+        window.scrollTo({ top: 0 });
+        return;
+      }
+
+      // 打开投喂剪藏弹窗
+      if (t.closest('#btn-open-clip')) {
+        const topic = getTopic();
+        const sel = document.getElementById('clip-node');
+        sel.innerHTML = topic.mapNodes.map(n => `<option value="${n.id}">${esc(n.stage)} · ${esc(n.title)}</option>`).join('');
+        document.getElementById('clip-pipeline-status').classList.add('hidden');
+        document.getElementById('clip-modal').classList.remove('hidden');
+        document.getElementById('clip-modal').classList.add('flex');
+        return;
+      }
+
+      // 打开雷达审计抽屉
+      if (t.closest('#btn-open-audit') || t.closest('[data-trigger-audit]')) {
+        renderAuditDrawer();
+        document.getElementById('audit-drawer').classList.remove('hidden');
+        document.getElementById('audit-drawer').classList.add('flex');
+        return;
+      }
+
+      // 关闭弹窗 / 抽屉
+      const closeM = t.closest('[data-close-modal]');
+      if (closeM) {
+        const which = closeM.dataset.closeModal;
+        const el = document.getElementById(which === 'clip' ? 'clip-modal' : 'audit-drawer');
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        return;
+      }
+
+      // 误杀捞回（从审计回收站直接生成刊物文章）
+      const rescueBtn = t.closest('[data-rescue-id]');
+      if (rescueBtn) {
+        const topic = getTopic();
+        const item = topic.auditRejections.find(r => r.id === rescueBtn.dataset.rescueId);
+        if (item && !item.rescued) {
+          item.rescued = true;
+          const newId = 'rescued-' + Date.now();
+          topic.articles.push({
+            id: newId,
+            nodeId: topic.mapNodes[1].id,
+            stage: '误杀捞回 · 强制抽取',
+            typeLabel: 'RESCUED · 5 MIN',
+            title: item.title,
+            subtitle: `已跳过 L3 分数门槛强制完成结构化提纯。原拦截说明：${item.reason}`,
+            sourceName: item.domain,
+            sourceUrl: 'https://' + item.domain,
+            readMins: 5,
+            score: 6.8,
+            delta: '由你手动从审计回收站捞回的边缘参考资料，保留原文关键证据供对照查阅。',
+            read: false,
+            claimsConfirmed: false,
+            hasInteractiveLab: null,
+            claims: ['该资料作为边缘补充参考已纳入本节点知识上下文，可在多源对比台交叉核验。'],
+            evidenceQuotes: [item.reason],
+            annotations: {},
+            quiz: null
+          });
+          renderAuditDrawer();
+          render();
+          showToast('已捞回并加入「今日刊物」与「多源研读台」');
+        }
+        return;
+      }
+
+      // 剪藏快捷填充样本
+      if (t.closest('#clip-fill-good')) {
+        document.getElementById('clip-title').value = '独立开发者复盘：3 篇实测拆解搜索词卡位与完读率';
+        document.getElementById('clip-content').value = '实测背景：零粉工具号连续发布 3 篇图文。第 1 篇未埋长尾词仅获 180 曝光；第 2 篇在标题前 12 字与正文首段自然融入具体痛点搜索词，48 小时搜索流量占比升至 62%，曝光达 6,400，单篇带来 94 次工具自然访问。核心结论：工具类目切忌硬蹭泛流量词，应紧扣高频精准长尾问题。';
+        return;
+      }
+      if (t.closest('#clip-fill-spam')) {
+        document.getElementById('clip-title').value = '小红书运营培训哪家好？零基础 7 天变现训练营招生';
+        document.getElementById('clip-content').value = '想靠副业月入过万？马上扫码加绿泡泡领取 99 套爆款模板，限时报名我们的 7 天陪跑训练营，附地址与联系电话！';
+        return;
+      }
+
+      // 执行投喂剪藏提纯模拟
+      if (t.closest('#clip-submit')) {
+        runClipSimulation();
+        return;
+      }
+    });
+
+    // 滑块局部无刷新更新（保证拖拽过程丝滑不丢焦点）
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.id === 'lab-slider-p') {
+        state.labProbP = Number(t.value);
+        const val = document.getElementById('lab-p-val');
+        const out = document.getElementById('lab-passk-output');
+        if (val) val.textContent = state.labProbP + '%';
+        if (out) out.innerHTML = renderPassKLabInner();
+      } else if (t.id === 'lab-slider-k') {
+        state.labK = Number(t.value);
+        const val = document.getElementById('lab-k-val');
+        const out = document.getElementById('lab-passk-output');
+        if (val) val.textContent = `k = ${state.labK} 次`;
+        if (out) out.innerHTML = renderPassKLabInner();
+      }
+    });
+
+    // 复选框事件（合规实验 / 论断勾选 / 多源勾选）
+    document.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.dataset.xhsCheck) {
+        state.xhsChecks[t.dataset.xhsCheck] = t.checked;
+        render();
+      } else if (t.dataset.claimIdx !== undefined) {
+        const art = getArticle();
+        state.claimDraftChecked[art.id][Number(t.dataset.claimIdx)] = t.checked;
+      } else if (t.dataset.studioSrc) {
+        const id = t.dataset.studioSrc;
+        if (t.checked) {
+          if (!state.selectedStudioIds.includes(id)) state.selectedStudioIds.push(id);
+        } else {
+          state.selectedStudioIds = state.selectedStudioIds.filter(x => x !== id);
+        }
+        render();
+      }
+    });
+
+    // 表单提交
+    document.addEventListener('submit', (e) => {
+      if (e.target.id === 'companion-form') {
+        e.preventDefault();
+        const inp = document.getElementById('companion-input');
+        const q = inp.value.trim();
+        if (q) handleCompanionAsk(q);
+      } else if (e.target.id === 'studio-form') {
+        e.preventDefault();
+        const inp = document.getElementById('studio-input');
+        const q = inp.value.trim();
+        if (q) handleStudioCustom(q);
+      }
+    });
+
+    // ==================== 书童 & 多源对比 & 剪藏逻辑 ====================
+    function handleCompanionAsk(q) {
+      state.companionQa.push({ role: 'user', text: q });
+      let reply = '结合本文原文证据：建议先把最核心的验收标准写成可量化检查项，再按单变量原则做小步对照实验，避免一次性改动过多导致无法归因。';
+      if (q.includes('Checklist')) {
+        reply = state.topicId === 'agent'
+          ? '明日最小 Checklist：① 从近期失败日志捞 10 条样本进 CSV；② 写 1 个零成本文件/JSON 校验脚本；③ 跑 k=3 记录 pass^3 基线，再动 Prompt。'
+          : '明日最小 Checklist：① 准备 3 张真实实拍/录屏原图；② 检查正文与评论区零谐音导流词；③ 为同一选题准备 2 版不同封面，发后 48h 记录 CTR。';
+      } else if (q.includes('低成本')) {
+        reply = '个人开发不需要重型评测平台：一份本地 SQLite + 20 条真实历史样本 + 轻量模型做前置过滤，单轮跑批只需几毛钱和十几秒。';
+      }
+      state.companionQa.push({ role: 'assistant', ref: '基于本篇一手原文解答', text: reply });
+      render();
+    }
+
+    function handleStudioPreset(kind) {
+      const topic = getTopic();
+      const sel = state.selectedStudioIds.filter(id => topic.articles.some(a => a.id === id));
+      if (!sel.length) {
+        showToast('请先在上方勾选至少 1 篇资料');
+        return;
+      }
+      if (kind === 'compare') {
+        state.studioMessages.push({ role: 'user', text: '对比这几篇资料的方法论侧重点与分歧？' });
+        state.studioMessages.push({
+          role: 'assistant',
+          html: state.topicId === 'agent'
+            ? '基于已选资料的交叉综合：\n\n1. <strong>验收标准 [1]</strong>：主攻“怎么判对错”，强调黑盒状态断言 + 轨迹量表分离 + pass^3 稳定性。\n2. <strong>落地脚手架 [2]</strong>：主攻“怎么跑得快”，用声明式 YAML 和 --no-cache 解决多人/多版本对比复现。\n3. <strong>互补关系</strong>：两者并无冲突，最佳实践是用 [2] 搭框架，把 [1] 的执行断言写进 JS assert 里。'
+            : '基于已选资料的交叉综合：\n\n1. <strong>底线防坑 [1]</strong>：解决“不被限流”——堵死私信谐音导流、纯 AI 假图与隐形软广。\n2. <strong>点击放大 [2]</strong>：解决“有人点进来”——通过单变量封面 A/B 把自然 CTR 从 4.1% 拉到 11.8%。',
+          cites: sel.slice(0, 3)
+        });
+      } else {
+        state.studioMessages.push({ role: 'user', text: '综合已选资料，给我输出一套最小落地 SOP' });
+        state.studioMessages.push({
+          role: 'assistant',
+          html: state.topicId === 'agent'
+            ? '最小个人落地 SOP（半天可跑通）：\n• 用 CSV 锁死 20 条真实翻车样本 [2]；\n• 编写零成本 JSON 与原文引文断言，禁用纯文本裁判 [1]；\n• 每次改 Prompt 前跑 --no-cache 且采样 k=3，盯紧 pass^3 与单轮成本 [1][2]。'
+            : '最小个人落地 SOP：\n• 发前先过合规三项自检（实拍细节、零站外导流、商单边界）[1]；\n• 同一痛点选题固定正文，仅做 2 组封面单变量 A/B，48h 复盘 CTR 胜出模板 [2]。',
+          cites: sel.slice(0, 2)
+        });
+      }
+      render();
+      const box = document.getElementById('studio-chat-list');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function handleStudioCustom(q) {
+      const topic = getTopic();
+      const sel = state.selectedStudioIds.filter(id => topic.articles.some(a => a.id === id));
+      if (!sel.length) {
+        showToast('请先在上方勾选至少 1 篇资料');
+        return;
+      }
+      state.studioMessages.push({ role: 'user', text: q });
+      state.studioMessages.push({
+        role: 'assistant',
+        html: `综合已勾选的 ${sel.length} 篇资料，围绕「${esc(q)}」的核心结论是：坚持可核验的量化基线与单变量对照，优先用低成本确定性规则守住底线，再把高价值实战经验沉淀为可复用的回归集或模板库。`,
+        cites: sel.slice(0, 2)
+      });
+      render();
+      const box = document.getElementById('studio-chat-list');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function runClipSimulation() {
+      const titleVal = document.getElementById('clip-title').value.trim();
+      const contentVal = document.getElementById('clip-content').value.trim();
+      const nodeId = document.getElementById('clip-node').value;
+      const box = document.getElementById('clip-pipeline-status');
+      if (!contentVal) {
+        showToast('请先粘贴正文内容或点击上方快捷填入');
+        return;
+      }
+      const isSpam = /培训哪家好|训练营|月入过万|绿泡泡|加微|招生/.test(titleVal + contentVal);
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="font-mono text-muted">正在执行：正文清洗 → L0/L1 防重 → L3 增量裁判...</div>`;
+
+      setTimeout(() => {
+        const topic = getTopic();
+        if (isSpam) {
+          box.innerHTML = `
+            <div class="font-mono text-terracotta font-semibold">L0 · 启发式硬广拦截（0 Token 消耗）</div>
+            <p class="text-body">检测到明显招生/引流广告特征，已自动拒收并记录至「雷达审计」回收站，未污染你的今日刊物。</p>
+          `;
+          topic.auditRejections.unshift({
+            id: 'clip-spam-' + Date.now(),
+            layer: 'L0 · 手动剪藏拦截',
+            title: titleVal || '剪藏软文内容',
+            domain: 'manual-clip',
+            reason: '命中卖课/站外引流硬广词规则，0 模型成本拦截。',
+            rescued: false
+          });
+          renderTopBar();
+        } else {
+          const newId = 'clip-' + Date.now();
+          const finalTitle = titleVal || '手动剪藏 · 一手实战复盘记录';
+          topic.articles.unshift({
+            id: newId,
+            nodeId,
+            stage: '手动剪藏 · 已提纯',
+            typeLabel: 'CLIPPED · 4 MIN',
+            title: finalTitle,
+            subtitle: contentVal.slice(0, 96) + (contentVal.length > 96 ? '…' : ''),
+            sourceName: '手动剪藏入库',
+            sourceUrl: 'https://notes.local/clipped',
+            readMins: 4,
+            score: 8.4,
+            delta: '来自围墙花园的一手实操数据，已通过 L1/L3 增量检验并按出版物版式重排。',
+            read: false,
+            claimsConfirmed: false,
+            hasInteractiveLab: null,
+            claims: [contentVal.slice(0, 72) + (contentVal.length > 72 ? '…' : '')],
+            evidenceQuotes: [contentVal],
+            annotations: {},
+            quiz: null
+          });
+          const targetNode = topic.mapNodes.find(n => n.id === nodeId);
+          if (targetNode) targetNode.sources.unshift(newId);
+
+          document.getElementById('clip-modal').classList.add('hidden');
+          document.getElementById('clip-modal').classList.remove('flex');
+          document.getElementById('clip-title').value = '';
+          document.getElementById('clip-content').value = '';
+
+          state.activeArticleId = newId;
+          state.nav = 'reader';
+          render();
+          window.scrollTo({ top: 0 });
+          showToast('提纯通过（8.4/10），已按出版物版式打开精读');
+        }
+      }, 650);
+    }
+
+    // 初始渲染
+    render();
+  </script>
+</body>
+</html>

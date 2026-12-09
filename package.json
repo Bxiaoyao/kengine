@@ -1,0 +1,44 @@
+{
+  "name": "kengine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first headless knowledge discovery and distillation CLI",
+  "type": "module",
+  "workspaces": ["web"],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "kengine": "./dist/cli.js"
+  },
+  "scripts": {
+    "dev": "tsx src/cli.ts",
+    "dev:server": "tsx watch src/cli.ts serve --no-open",
+    "dev:web": "npm run dev --workspace kengine-web",
+    "build": "tsc -p tsconfig.build.json && npm run build --workspace kengine-web",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspace kengine-web",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@mozilla/readability": "^0.6.0",
+    "better-sqlite3": "12.9.0",
+    "commander": "^13.1.0",
+    "dotenv": "^17.2.3",
+    "hono": "^4.13.24",
+    "jsdom": "^26.1.0",
+    "openai": "^6.49.0",
+    "undici": "^6.29.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/jsdom": "^21.1.7",
+    "@types/node": "^20.19.0",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.1",
+    "vitest": "~3.2.7"
+  }
+}
