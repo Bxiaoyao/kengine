@@ -45,7 +45,7 @@ export const api = {
   roadmap: (topicId: string, signal?: AbortSignal) => json<RoadmapData>(roadmapPath(topicId), "GET", undefined, signal),
   addRoadmapNote: (topicId: string, nodeId: string, input: { text: string }) =>
     json<{ entry: LearningEntry }>(stepPath(topicId, nodeId) + "/notes", "POST", input),
-  setRoadmapCompletion: (topicId: string, nodeId: string, input: { completed: boolean }) =>
+  setRoadmapCompletion: (topicId: string, nodeId: string, input: { completed: boolean; deliverable?: string }) =>
     json<{ node: CurriculumNode }>(stepPath(topicId, nodeId), "PATCH", input),
   map: (topicId: string, signal?: AbortSignal) => json<TopicMap & { topic: Topic }>(topicPath(topicId) + "/map", "GET", undefined, signal),
   updateNode: (nodeId: string, patch: MapNodePatch | MapNodePosition) => json<{ node: MapNode }>("/nodes/" + path(nodeId), "PATCH", patch),

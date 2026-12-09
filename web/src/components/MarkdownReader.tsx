@@ -2,7 +2,17 @@ import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { createPortal } from "react-dom";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { stripLeadingChrome } from "../../../src/search/page-chrome";
 import type { ReaderAnnotation } from "../types/api";
+import { highlightCodeBlocks } from "./code-highlight";
+
+function copyCode(button: HTMLElement) {
+  const code = button.closest(".code-block")?.querySelector("pre")?.textContent ?? "";
+  void navigator.clipboard?.writeText(code).then(() => {
+    button.dataset.copied = "";
+    window.setTimeout(() => delete button.dataset.copied, 1500);
+  });
+}
 
 export function sanitizedMarkdown(markdown: string): string {
   return DOMPurify.sanitize(marked.parse(markdown, { async: false }), {
@@ -51,12 +61,29 @@ function markQuote(body: HTMLElement, annotation: ReaderAnnotation): void {
   }
 }
 
+function imageLink(image: HTMLImageElement, href: string) {
+  const link = document.createElement("a");
+  link.setAttribute("href", href);
+  link.textContent = image.alt || "［原文图片］";
+  return link;
+}
+
 function setSourceLinks(body: ParentNode, sourceUrl?: string) {
   for (const image of body.querySelectorAll("img")) {
-    const link = document.createElement("a");
-    link.setAttribute("href", image.getAttribute("src") ?? "");
-    link.textContent = image.alt || "［原文图片］";
-    image.replaceWith(link);
+    const src = image.getAttribute("src") ?? "";
+    let url: URL | undefined;
+    try { url = new URL(src, sourceUrl); } catch { /* Unresolvable images fall back to a link. */ }
+    if (url?.protocol !== "https:") { image.replaceWith(imageLink(image, src)); continue; }
+    image.src = url.href;
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("error", () => {
+      const link = imageLink(image, url.href);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      image.replaceWith(link);
+    }, { once: true });
   }
   for (const link of body.querySelectorAll<HTMLAnchorElement>("a[href]")) {
     const href = link.getAttribute("href") ?? "";
@@ -73,19 +100,23 @@ function setSourceLinks(body: ParentNode, sourceUrl?: string) {
   }
 }
 
-export function MarkdownReader({ markdown, title, sourceUrl, annotations, activeAnnotation, onAnnotation, onHighlight, onAsk, exhibit }: {
+export function MarkdownReader({ markdown, title, sourceUrl, annotations, activeAnnotation, onAnnotation, onHighlight, onAsk, onRendered, exhibit }: {
   markdown: string; title: string; sourceUrl?: string; annotations: readonly ReaderAnnotation[]; activeAnnotation: string | null;
-  onAnnotation: (id: string) => void; onHighlight: (quote: string) => void; onAsk: (quote: string) => void; exhibit?: ReactNode;
+  onAnnotation: (id: string) => void; onHighlight: (quote: string) => void; onAsk: (quote: string) => void;
+  onRendered?: (body: HTMLElement) => void; exhibit?: ReactNode;
 }) {
   const content = useRef<HTMLDivElement>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [selection, setSelection] = useState<{ quote: string; top: number } | null>(null);
   const hasExhibit = !!exhibit;
+  const rendered = useRef(onRendered);
+  rendered.current = onRendered;
   useLayoutEffect(() => {
     const body = content.current!;
     const fragment = document.createElement("template");
-    fragment.innerHTML = sanitizedMarkdown(markdown);
+    fragment.innerHTML = sanitizedMarkdown(stripLeadingChrome(markdown));
     setSourceLinks(fragment.content, sourceUrl);
+    highlightCodeBlocks(fragment.content);
     const first = fragment.content.firstElementChild;
     if (first?.tagName === "H1" && first.textContent?.trim() === title) {
       first.classList.add("sr-only");
@@ -94,6 +125,7 @@ export function MarkdownReader({ markdown, title, sourceUrl, annotations, active
     body.replaceChildren(fragment.content);
     for (const annotation of annotations) markQuote(body, annotation);
     setSelection(null);
+    rendered.current?.(body);
     if (!hasExhibit) { setSlot(null); return; }
     const mount = document.createElement("div");
     const anchor = [...body.children].find((child, index) => index >= 1 && /^(P|PRE|UL|OL|BLOCKQUOTE)$/u.test(child.tagName));
@@ -128,7 +160,12 @@ export function MarkdownReader({ markdown, title, sourceUrl, annotations, active
   }
   return <div className="markdown-wrap">
     <div ref={content} className="editorial-prose" onPointerUp={captureSelection} onKeyUp={captureSelection}
-      onClick={event => { const id = annotationAt(event.target); if (id && !window.getSelection()?.toString()) onAnnotation(id); }}
+      onClick={event => {
+        const copy = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-copy]") : null;
+        if (copy) { copyCode(copy); return; }
+        const id = annotationAt(event.target);
+        if (id && !window.getSelection()?.toString()) onAnnotation(id);
+      }}
       onKeyDown={event => {
         const id = annotationAt(event.target);
         if (id && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onAnnotation(id); }
@@ -137,7 +174,7 @@ export function MarkdownReader({ markdown, title, sourceUrl, annotations, active
     {selection && <div className="selection-tools" style={{ top: selection.top }} role="group" aria-label="选中原文"
       onMouseDown={event => event.preventDefault()}>
       <button onClick={() => useSelection(onHighlight)}>收入高亮</button>
-      <button onClick={() => useSelection(onAsk)}>问书童</button>
+      <button onClick={() => useSelection(onAsk)}>就这段提问</button>
       <button aria-label="关闭选区操作" onClick={() => setSelection(null)}>关闭</button>
     </div>}
   </div>;

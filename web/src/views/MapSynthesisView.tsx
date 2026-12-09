@@ -72,12 +72,12 @@ export function MapSynthesisView({ topicId, onRead, onOpenNode, notify }: {
   const nodes = graph.nodes.filter(entry => entry.node_kind === "CURRICULUM");
   const nodeStatus = !node ? "" : node.status === "mastered" ? "已完成" : canCompleteNode(node, nodes) ? "可学习" : "待解锁";
   return <main className="page map-page">
-    <header className="map-header"><p className="section-label">知识图谱</p><h1>{graph.topic.name}</h1></header>
+    <header className="map-header"><p className="section-label">复盘</p><h1>{graph.topic.name}</h1></header>
     <div className="map-layout">
       <section className="map-workspace">
         <div className="map-toolbar">
           <div className="segmented" role="group" aria-label="图谱视图">
-            <button aria-pressed={tab === "map"} onClick={() => setTab("map")}>空间知识图谱</button>
+            <button aria-pressed={tab === "map"} onClick={() => setTab("map")}>知识图谱</button>
             <button aria-pressed={tab === "highlights"} onClick={() => setTab("highlights")}>我的高亮笔记</button>
           </div>
           {tab === "map" && <button className="quiet" onClick={() => setNote("new")}>＋ 贴便签</button>}

@@ -22,7 +22,7 @@ const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"];
 const readMethods = new Set(["GET", "HEAD", "OPTIONS"]);
 const publicationPolicy = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:", "font-src 'self'", "connect-src 'self'", "object-src 'none'",
+  "img-src 'self' data: https:", "font-src 'self'", "connect-src 'self'", "object-src 'none'",
   "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
 ].join("; ");
 
@@ -57,7 +57,13 @@ const noteInput = z.strictObject({
   pos_y: coordinate.optional(),
 });
 const learningNoteInput = z.strictObject({ text: noteText.min(1) });
-const learningCompletionInput = z.strictObject({ completed: z.boolean() });
+const learningCompletionInput = z.strictObject({
+  completed: z.boolean(),
+  deliverable: z.string().trim().max(12_000).optional(),
+}).refine(({ completed, deliverable }) => !completed || !!deliverable, {
+  message: "完成节点前请写下交付物（成果说明或链接）",
+  path: ["deliverable"],
+});
 const ratingInput = z.strictObject({
   rating: z.enum(["useful", "meh", "trash"]),
   banDomain: z.boolean().optional(),
@@ -283,8 +289,8 @@ export function createApp(deps: ServerDependencies): Hono {
   app.patch("/api/topics/:topicId/roadmap/:nodeId", async (c) => {
     const topic = requireTopic(repo, c.req.param("topicId"));
     const nodeId = parseId(c.req.param("nodeId"));
-    const { completed } = await parseBody(c, learningCompletionInput);
-    const node = repo.setLearningCompleted(topic.id, nodeId, completed);
+    const { completed, deliverable } = await parseBody(c, learningCompletionInput);
+    const node = repo.setLearningCompleted(topic.id, nodeId, completed, deliverable);
     if (!node) throw new ApiError(404, "找不到该主题的路线节点", "NODE_NOT_FOUND");
     return c.json({ node });
   });

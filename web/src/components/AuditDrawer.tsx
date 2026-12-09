@@ -9,9 +9,9 @@ import "./audit-drawer.css";
 const kindLabels: Record<RunKind, string> = {
   route_build: "路线生成",
   route_preview: "路线预览",
-  radar: "雷达巡检",
+  radar: "自动找资料",
   clip: "导入资料",
-  rescue: "人工捞回",
+  rescue: "手动收录",
   unknown: "历史运行",
 };
 
@@ -19,10 +19,10 @@ const categoryLabels = {
   PREFILTER: "抓取前过滤",
   SOURCE_QUOTA: sourceQuotaLabel,
   FETCH_FAILED: "正文获取失败",
-  REJECT_L0_SPAM: "L0 粗筛",
-  REJECT_L1_DUPLICATE: "L1 重复",
-  REJECT_L2_SIMILAR: "L2 折叠",
-  REJECT_L3_LOW_DELTA: "L3 增量不足",
+  REJECT_L0_SPAM: "广告或低质",
+  REJECT_L1_DUPLICATE: "重复内容",
+  REJECT_L2_SIMILAR: "内容相似",
+  REJECT_L3_LOW_DELTA: "没有新知识",
   ERROR: "处理异常",
   PENDING: "结果未记录",
   PASSED: "收录",
@@ -44,11 +44,11 @@ const stageLabels: Record<string, string> = {
   stage1_discovery: "检索阶段",
   stage2_search: "检索请求",
   stage2_fetch: "正文获取",
-  stage3_l0_l1: "L0/L1 筛选",
-  stage3_l2: "L2 相似度处理",
-  stage3_l2_embedding: "L2 向量化",
-  stage3_l2_fold: "L2 折叠",
-  stage3_l3: "L3 增量判断",
+  stage3_l0_l1: "去广告和重复",
+  stage3_l2: "比对相似内容",
+  stage3_l2_embedding: "比对相似内容",
+  stage3_l2_fold: "合并相似内容",
+  stage3_l3: "判断新知识",
   stage4: "卡片抽取",
   stage5_report: "报告生成",
 };
@@ -163,7 +163,7 @@ function zeroOutcome(audit: RunAudit, rows: CandidateRow[], detached: AuditLette
   ].sort((left, right) => right.count - left.count);
   const largest = losses[0];
   if (largest.count > 0) return { title: `零收录 · 最大差额在「${largest.title}」`, description: largest.description };
-  if (audit.run.kind === "rescue") return { title: "本轮捞回未生成卡片", description: "展开候选记录可查看判定原因。" };
+  if (audit.run.kind === "rescue") return { title: "本轮手动收录未生成资料", description: "展开候选记录可查看判定原因。" };
   return {
     title: "本轮未生成知识卡片",
     description: rows.length ? "查看候选记录中的判定结果。" : "这条运行记录没有候选判定明细。",
@@ -327,17 +327,17 @@ function AuditContents({ audit, busy, banned, onRead, onRescue, onBan }: {
                   {source && <a className="button secondary" href={source.href} target="_blank" rel="noopener noreferrer">打开来源</a>}
                   {itemId && <button type="button" className="button secondary" onClick={() => onRead(itemId)}>阅读卡片</button>}
                   {attempt.folded_into_item_id && <button type="button" className="button secondary" onClick={() => onRead(attempt.folded_into_item_id!)}>查看折叠到的卡片</button>}
-                  {attempt.can_rescue && <button type="button" className="button secondary" disabled={busy} onClick={() => onRescue(attempt)}>误杀捞回</button>}
-                  {attempt.rescued_item_id && <button type="button" className="button secondary" onClick={() => onRead(attempt.rescued_item_id!)}>阅读捞回卡片</button>}
+                  {attempt.can_rescue && <button type="button" className="button secondary" disabled={busy} onClick={() => onRescue(attempt)}>仍然收录</button>}
+                  {attempt.rescued_item_id && <button type="button" className="button secondary" onClick={() => onRead(attempt.rescued_item_id!)}>阅读收录的资料</button>}
                   {host && <button type="button" className="quiet" disabled={busy || banned.has(host)} onClick={() => setConfirmBan(attempt.id)}>
-                    {banned.has(host) ? "已拉黑" : "拉黑域名"}
+                    {banned.has(host) ? "已屏蔽" : "屏蔽这个网站"}
                   </button>}
                 </div>
                 {host && confirmBan === attempt.id && !banned.has(host) && <div className="audit-ban">
                   <p>将 <strong>{host}</strong> 加入本地黑名单，后续巡检会跳过该域名。</p>
                   <div className="audit-actions">
                     <button type="button" className="button secondary" disabled={busy} onClick={() => setConfirmBan(null)}>取消</button>
-                    <button type="button" className="button" disabled={busy} onClick={() => onBan(host)}>确认拉黑</button>
+                    <button type="button" className="button" disabled={busy} onClick={() => onBan(host)}>确认屏蔽</button>
                   </div>
                 </div>}
               </td></tr>}
@@ -387,14 +387,14 @@ export function AuditDrawer({ topicId, initialRunId, onClose, onRead, onChanged 
     setBusy(true); setError(""); setMessage("");
     try {
       await api.rescue(attempt.raw_doc_id, attempt.id);
-      setMessage("原文已捞回并收录。");
+      setMessage("这篇文章已收录。");
     } catch (error) { setError((error as Error).message); }
     finally {
       const updates = await Promise.allSettled([api.audit(runId), api.runs(topicId)]);
       const [refreshedAudit, refreshedHistory] = updates;
       if (refreshedAudit.status === "fulfilled") setAudit(refreshedAudit.value);
       if (refreshedHistory.status === "fulfilled") setRuns(refreshedHistory.value.runs);
-      if (updates.some(update => update.status === "rejected")) setError(previous => previous || "审计记录刷新失败。");
+      if (updates.some(update => update.status === "rejected")) setError(previous => previous || "筛选详情刷新失败。");
       setBusy(false);
       onChanged();
     }
@@ -415,7 +415,7 @@ export function AuditDrawer({ topicId, initialRunId, onClose, onRead, onChanged 
     onRead(id);
   }
   const current = audit?.run.id === runId ? audit : null;
-  return <Dialog drawer title="运行审计" onClose={onClose}>
+  return <Dialog drawer title="找资料与筛选详情" onClose={onClose}>
     <div className="audit-panel">
       {runs === null && !error && <p role="status">正在读取运行记录</p>}
       {runs?.length === 0 && <p className="meta">该主题尚无运行记录。</p>}
@@ -424,7 +424,7 @@ export function AuditDrawer({ topicId, initialRunId, onClose, onRead, onChanged 
       </select></label>}
       {message && <p className="tone-good" role="status">{message}</p>}
       {error && <p className="inline-error" role="alert">{error}</p>}
-      {runId && !current && !error && <p className="meta" role="status">正在读取审计详情</p>}
+      {runId && !current && !error && <p className="meta" role="status">正在读取筛选详情</p>}
       {current && <AuditContents key={current.run.id} audit={current} busy={busy} banned={banned} onRead={openItem}
         onRescue={attempt => void rescue(attempt)} onBan={domain => void ban(domain)} />}
     </div>

@@ -47,6 +47,6 @@ export async function readRun(response: Response, onStage: (stage: LiveStage) =>
       throw new Error(message ?? "这轮采集未完成");
     }
   });
-  if (!result) throw new Error("采集连接已断开，可在审计中查看运行记录");
+  if (!result) throw new Error("连接已断开，可在“查看筛选详情”中查看这次检索的记录");
   return result;
 }

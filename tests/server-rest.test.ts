@@ -237,7 +237,7 @@ describe("Phase 2 REST service", () => {
     expect(issue.runItems).toEqual([expect.objectContaining({ id: item.id })]);
   }));
 
-  it("commits only selected claims and updates read, mastered and progress together", scenario(async ({ repo, config }) => {
+  it("commits only selected claims and marks the article read without completing the node", scenario(async ({ repo, config }) => {
     const { topic, node, item, previousItem } = seedReader(repo);
     const app = createApp({ repo, config });
     const [first, pending] = repo.listItemClaims(item.id);
@@ -251,13 +251,13 @@ describe("Phase 2 REST service", () => {
     expect(result.status).toBe(200);
     const updated = await result.json();
     expect(updated.item).toMatchObject({ id: item.id, is_read: true, read_at: expect.any(String) });
-    expect(updated.node).toMatchObject({ id: node.id, status: "mastered" });
+    expect(updated.node).toMatchObject({ id: node.id, status: "active" });
     expect(updated.claims).toEqual([expect.objectContaining({ id: first.id, confirmed_by_user: true, claim_text: "固定样本并保留对照条件" }),
       expect.objectContaining({ id: pending.id, confirmed_by_user: false })]);
     await app.request(url, input("POST", selection));
     expect(repo.listConfirmedClaims(node.id)).toHaveLength(1);
     const { topics } = await (await app.request("/api/topics")).json();
-    expect(topics).toEqual([expect.objectContaining({ id: topic.id, progress: { total: 2, mastered: 1, percent: 50 } })]);
+    expect(topics).toEqual([expect.objectContaining({ id: topic.id, progress: { total: 2, mastered: 0, percent: 0 } })]);
   }));
 
   it("records notes and actual progress transitions without changing article claims or read status", scenario(async ({ repo, config }) => {
@@ -267,7 +267,8 @@ describe("Phase 2 REST service", () => {
     const roadmapUrl = `/api/topics/${topic.id}/roadmap`;
     const firstUrl = `${roadmapUrl}/${encodeURIComponent(node.id)}`;
     const nextUrl = `${roadmapUrl}/${encodeURIComponent(nextNode.id)}`;
-    const complete = (url: string, completed: boolean) => app.request(url, input("PATCH", { completed }));
+    const complete = (url: string, completed: boolean) =>
+      app.request(url, input("PATCH", completed ? { completed, deliverable: "  结构图链接  " } : { completed }));
     const roadmap = async () => (await app.request(roadmapUrl)).json();
     const claims = repo.listItemClaims(item.id);
 
@@ -287,6 +288,8 @@ describe("Phase 2 REST service", () => {
       id: expect.any(String), node_id: nextNode.id, kind: "note",
       text: "收好对照数据\n记录复测条件", created_at: expect.any(String),
     });
+    expect((await app.request(firstUrl, input("PATCH", { completed: true }))).status).toBe(400);
+    expect((await app.request(firstUrl, input("PATCH", { completed: true, deliverable: "   " }))).status).toBe(400);
     expect((await complete(firstUrl, true)).status).toBe(200);
     expect(repo.getNode(topic.id, nextNode.id)?.status).toBe("locked");
     expect((await (await complete(nextUrl, true)).json()).node.status).toBe("mastered");
@@ -301,6 +304,7 @@ describe("Phase 2 REST service", () => {
       [nextNode.id, "reopened"], [node.id, "reopened"], [nextNode.id, "completed"], [node.id, "completed"], [nextNode.id, "note"],
     ]);
     expect(updated.entries.at(-1)).toEqual(entry);
+    expect(updated.entries.find(({ kind }: { kind: string }) => kind === "completed").text).toBe("结构图链接");
     expect(updated.items).toEqual(initial.items);
     expect(repo.listItemClaims(item.id)).toEqual(claims);
 
@@ -309,7 +313,7 @@ describe("Phase 2 REST service", () => {
     }));
     expect(commit.status).toBe(200);
     const read = await roadmap();
-    expect(read.nodes[0].status).toBe("mastered");
+    expect(read.nodes[0].status).toBe("active");
     expect(read.items.find(({ id }: { id: string }) => id === item.id)).toMatchObject({ is_read: true, read_at: expect.any(String) });
     expect(read.entries).toEqual(updated.entries);
   }));
@@ -325,11 +329,11 @@ describe("Phase 2 REST service", () => {
     const noteUrl = (nodeId: string) => `${roadmapUrl}/${encodeURIComponent(nodeId)}/notes`;
     for (const unavailable of [personal.id, nextNode.id, repo.listNodes(other.id)[0].id]) {
       expect((await app.request(noteUrl(unavailable), input("POST", { text: "笔记" }))).status).toBe(404);
-      expect((await app.request(`${roadmapUrl}/${encodeURIComponent(unavailable)}`, input("PATCH", { completed: true }))).status).toBe(404);
+      expect((await app.request(`${roadmapUrl}/${encodeURIComponent(unavailable)}`, input("PATCH", { completed: true, deliverable: "成果" }))).status).toBe(404);
     }
     expect((await app.request(noteUrl(node.id), input("POST", { text: "  \n  " }))).status).toBe(400);
     expect((await app.request(noteUrl(node.id), input("POST", { text: "字".repeat(12_001) }))).status).toBe(400);
-    expect((await app.request(`${roadmapUrl}/${encodeURIComponent(node.id)}`, input("PATCH", { completed: true }))).status).toBe(409);
+    expect((await app.request(`${roadmapUrl}/${encodeURIComponent(node.id)}`, input("PATCH", { completed: true, deliverable: "成果" }))).status).toBe(409);
     expect((await app.request(`${roadmapUrl}/${encodeURIComponent(node.id)}`, input("PATCH", { completed: "true" }))).status).toBe(400);
     expect((await (await app.request(roadmapUrl)).json()).nodes).toEqual([expect.objectContaining({ id: node.id, status: "locked" })]);
     expect((await (await app.request(roadmapUrl)).json()).entries).toEqual([]);

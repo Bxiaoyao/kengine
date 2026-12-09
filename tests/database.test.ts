@@ -339,7 +339,7 @@ describe("repository", () => {
     const selection = [{ id: picked.id, text: " 已人工校订的论断。 " }];
     const result = repo.commitItemClaims(item.id, selection)!;
     expect(result.item).toMatchObject({ is_read: true, read_at: expect.any(String) });
-    expect(result.node.status).toBe("mastered");
+    expect(result.node.status).toBe("active");
     expect(result.claims).toEqual([
       expect.objectContaining({ id: picked.id, claim_text: "已人工校订的论断。", confirmed_by_user: true }),
       unpicked,

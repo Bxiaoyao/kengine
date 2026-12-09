@@ -46,7 +46,7 @@ export function IssueView({ issue, onRead, onClip, onRoadmap, onAudit }: {
       {articles.length > 0 && <section className="issue-secondary" aria-labelledby="secondary">
         <h2 id="secondary">其他资料</h2>
         <div className="article-columns">{articles.map((item) => <article key={item.id}>
-          <p className="meta">{itemTypes[item.item_type]} · {dateLabel(item.created_at)}{item.is_read ? " · 已入账" : ""}</p>
+          <p className="meta">{itemTypes[item.item_type]} · {dateLabel(item.created_at)}{item.is_read ? " · 已读" : ""}</p>
           <h3><button className="article-title" onClick={() => onRead(item.id)}>{item.title}</button></h3>
           <p>{item.one_line_summary}</p>
         </article>)}</div>
@@ -58,10 +58,10 @@ export function IssueView({ issue, onRead, onClip, onRoadmap, onAudit }: {
     </section>}
     {latestRun && <footer className="issue-ledger">
       <span>最近一轮 · {dateLabel(latestRun.created_at)}</span>
-      <span className="metric">采集 {latestRun.total_fetched ?? 0} · 拦截 {issue.rejected} · 入刊 {issue.runItems.length}</span>
+      <span className="metric">读了 {latestRun.total_fetched ?? 0} 篇 · 过滤 {issue.rejected} 篇 · 收录 {issue.runItems.length} 篇</span>
       <span className="metric">{latestRun.duration_ms === null ? "耗时未知" : (latestRun.duration_ms / 1000).toFixed(2) + " 秒"}</span>
       <span className="metric">{costLabel(latestRun.estimated_cost_cny)}</span>
-      <button className="quiet" onClick={() => onAudit(latestRun.id)}>查看审计</button>
+      <button className="quiet" onClick={() => onAudit(latestRun.id)}>查看筛选详情</button>
     </footer>}
   </main>;
 }

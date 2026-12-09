@@ -7,14 +7,14 @@ import { FormActions, FormField } from "./FormField";
 
 const phases = [
   { ids: ["stage2_fetch"], name: "清洗正文" },
-  { ids: ["stage3_l0_l1"], name: "L0/L1 防重" },
-  { ids: ["stage3_l2_embedding", "stage3_l2_fold"], name: "L2 折叠" },
-  { ids: ["stage3_l3"], name: "L3 裁判" },
+  { ids: ["stage3_l0_l1"], name: "去广告和重复" },
+  { ids: ["stage3_l2_embedding", "stage3_l2_fold"], name: "合并相似内容" },
+  { ids: ["stage3_l3"], name: "判断新知识" },
   { ids: ["stage4"], name: "结构化抽取" },
 ];
 const labels: Record<string, string> = {
-  REJECT_L0_SPAM: "L0 粗筛", REJECT_L1_DUPLICATE: "L1 防重", REJECT_L2_SIMILAR: "L2 折叠",
-  REJECT_L3_LOW_DELTA: "L3 增量", FETCH_FAILED: "抓取失败", PROCESSING_FAILED: "处理失败", EXTRACTION_FAILED: "抽取失败",
+  REJECT_L0_SPAM: "广告或低质", REJECT_L1_DUPLICATE: "重复内容", REJECT_L2_SIMILAR: "内容相似",
+  REJECT_L3_LOW_DELTA: "没有新知识", FETCH_FAILED: "抓取失败", PROCESSING_FAILED: "处理失败", EXTRACTION_FAILED: "抽取失败",
 };
 export function auditLabel(attempt: AuditAttempt): string {
   return labels[attempt.funnel_status ?? ""] ?? "待处理";

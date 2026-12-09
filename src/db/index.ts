@@ -553,7 +553,7 @@ export class Repository {
     });
   }
 
-  setLearningCompleted(topicId: string, nodeId: string, completed: boolean): CurriculumNode | undefined {
+  setLearningCompleted(topicId: string, nodeId: string, completed: boolean, deliverable = ''): CurriculumNode | undefined {
     return this.transaction(() => {
       const node = this.getNode(topicId, nodeId);
       if (node?.id !== nodeId) return undefined;
@@ -561,8 +561,10 @@ export class Repository {
       if (completed && !canCompleteNode(node, this.listNodes(topicId))) {
         throw new RepositoryConflictError('当前节点处于锁定状态或还有前置节点未完成');
       }
+      const summary = completed ? deliverable.trim() : '';
+      if (summary.length > 12_000) throw new RepositoryInputError('交付物说明不能超过 12000 个字符');
       const updated = this.setNodeStatus(topicId, nodeId, completed ? 'mastered' : 'active');
-      this.insertLearningEntry(node, completed ? 'completed' : 'reopened', '');
+      this.insertLearningEntry(node, completed ? 'completed' : 'reopened', summary);
       return requireRow(updated, 'Learning node status update did not return a row');
     });
   }
@@ -1060,7 +1062,7 @@ export class Repository {
         WHERE id = ?
       `).run(itemId);
       const node = this.db.prepare<[string], MapNodeRow>(`
-        UPDATE curriculum_nodes SET status = 'mastered' WHERE id = ? RETURNING ${mapNodeColumns}
+        SELECT ${mapNodeColumns} FROM curriculum_nodes WHERE id = ?
       `).get(item.node_id);
       return {
         item: requireRow(this.getKnowledgeItem(itemId), 'Read item could not be found'),

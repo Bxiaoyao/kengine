@@ -5,6 +5,7 @@ import type { RawCandidate } from "../schemas/index.js";
 import type { Telemetry } from "../telemetry.js";
 import { minimumBodyLength } from "./body.js";
 import { publicUrl, readPublicPage, resolvePublicHost, serviceJson, UnsafeRemoteError } from "./http.js";
+import { stripLeadingChrome } from "./page-chrome.js";
 
 type Article = { markdown: string; publishedAt?: string };
 type AcquisitionResult = ({ ok: true } & Article) | { ok: false; reason: string };
@@ -180,7 +181,7 @@ function markdownFromNode(node: Node): string {
 }
 
 function cleanMarkdown(value: string): string {
-  return value.replace(/^\uFEFF/u, "").replace(/\u0000/gu, "").replace(/\r\n?/gu, "\n").trim();
+  return stripLeadingChrome(value.replace(/^\uFEFF/u, "").replace(/\u0000/gu, "").replace(/\r\n?/gu, "\n").trim());
 }
 
 function looksLikeHtml(value: string): boolean {

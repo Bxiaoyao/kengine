@@ -2,15 +2,17 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../api/client";
 import type { ItemDetail, StudyMessage } from "../types/api";
 import { FlowDiagramSvg } from "./FlowDiagramSvg";
+import { ReaderBrief } from "./ReaderBrief";
 import { StudyAnswer } from "./StudyAnswer";
 
-const tabs = [{ id: "ask", name: "批注追问" }, { id: "diagram", name: "结构图解" }, { id: "proof", name: "原文证据" }] as const;
+const tabs = [{ id: "brief", name: "要点" }, { id: "ask", name: "提问" }, { id: "proof", name: "出处" }, { id: "diagram", name: "评分" }] as const;
+export type CompanionTab = (typeof tabs)[number]["id"];
 
-export function CompanionPanel({ detail, activeAnnotation, onSelectAnnotation, focusQuote, onClearFocus, notify }: {
-  detail: ItemDetail; activeAnnotation: string | null; onSelectAnnotation: (id: string) => void;
+export function CompanionPanel({ detail, tab, onTab, onClose, activeAnnotation, onSelectAnnotation, focusQuote, onClearFocus, notify }: {
+  detail: ItemDetail; tab: CompanionTab; onTab: (tab: CompanionTab) => void; onClose: () => void;
+  activeAnnotation: string | null; onSelectAnnotation: (id: string) => void;
   focusQuote: string | null; onClearFocus: () => void; notify: (message: string) => void;
 }) {
-  const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("ask");
   const [messages, setMessages] = useState<StudyMessage[]>([]);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,9 +27,8 @@ export function CompanionPanel({ detail, activeAnnotation, onSelectAnnotation, f
     return () => controller.abort();
   }, [item.id, notify]);
   useEffect(() => {
-    if (focusQuote || activeAnnotation) setTab("ask");
     if (focusQuote) input.current?.focus({ preventScroll: true });
-  }, [focusQuote, activeAnnotation]);
+  }, [focusQuote, tab]);
 
   async function ask(event: FormEvent) {
     event.preventDefault();
@@ -45,10 +46,14 @@ export function CompanionPanel({ detail, activeAnnotation, onSelectAnnotation, f
     finally { setBusy(false); }
   }
   return <aside className="companion">
-    <h2>随身书童</h2>
-    <div className="segmented reading-tabs" role="group" aria-label="随身书童功能">
-      {tabs.map((entry) => <button key={entry.id} aria-pressed={tab === entry.id} onClick={() => setTab(entry.id)}>{entry.name}</button>)}
+    <div className="companion-head">
+      <h2>阅读助手</h2>
+      <button className="quiet companion-close" onClick={onClose}>收起</button>
     </div>
+    <div className="segmented reading-tabs" role="group" aria-label="阅读助手功能">
+      {tabs.map((entry) => <button key={entry.id} aria-pressed={tab === entry.id} onClick={() => onTab(entry.id)}>{entry.name}</button>)}
+    </div>
+    {tab === "brief" && <ReaderBrief item={item} />}
     {tab === "diagram" && <FlowDiagramSvg item={item} />}
     {tab === "proof" && <div className="proof-list" id="reader-evidence">
       {item.evidence_quotes.map((entry, index) => <blockquote key={index}>{entry}</blockquote>)}
@@ -65,14 +70,15 @@ export function CompanionPanel({ detail, activeAnnotation, onSelectAnnotation, f
       {focusQuote && <div className="selected-quote"><blockquote>{focusQuote}</blockquote><button className="quiet" onClick={onClearFocus}>清除选段</button></div>}
       {messages.length > 0 && <div className="study-history" aria-live="polite">
         {messages.map(message => <div className={"study-turn " + message.role} key={message.id}>
-          <p className="meta">{message.role === "user" ? "我" : "书童"}</p>
-          <StudyAnswer answer={message.content} citations={message.citations} onCitation={() => setTab("proof")} />
+          <p className="meta">{message.role === "user" ? "我" : "助手"}</p>
+          <StudyAnswer answer={message.content} citations={message.citations} onCitation={() => onTab("proof")} />
         </div>)}
       </div>}
       <form className="study-form" onSubmit={ask}>
-        <label htmlFor="companion-question">就本文提一个问题</label>
-        <textarea id="companion-question" ref={input} value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={2000} rows={3} />
-        <button className="button" disabled={busy || !question.trim()}>{busy ? "研读中" : "问书童"}</button>
+        <label htmlFor="companion-question">看不懂的地方，直接问</label>
+        <textarea id="companion-question" ref={input} value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={2000} rows={3}
+          placeholder={messages.length ? "" : "例如：第 2 步为什么要先这样做？在我的项目里怎么用？"} />
+        <button className="button" disabled={busy || !question.trim()}>{busy ? "正在回答" : "提问"}</button>
       </form>
     </>}
   </aside>;

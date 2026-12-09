@@ -14,25 +14,34 @@ const stages = [
 ] as const;
 const stageNames = Object.fromEntries(stages) as Record<CurriculumNode["stage"], string>;
 const stateLabels = { ready: "可学习", completed: "已完成", blocked: "待解锁" } as const;
-const entryLabels = { note: "学习笔记", completed: "完成节点", reopened: "重新打开", read: "资料已入账" } as const;
+const entryLabels = { note: "学习笔记", completed: "完成并提交成果", reopened: "重新打开", read: "读完资料" } as const;
 
 type StepState = keyof typeof stateLabels;
 type RoadmapStep = { node: CurriculumNode; state: StepState };
 type Material = RoadmapData["items"][number];
 export type ScanOutcome = { nodeId: string; runId: string; title: string; detail: string };
+export type ScanEstimate = { seconds: number; cost: number | null };
+
+function estimateLabel(estimate: ScanEstimate | undefined, count = 1): string {
+  if (!estimate) return "";
+  const seconds = estimate.seconds * count;
+  const time = seconds < 90 ? `约 ${Math.max(5, Math.round(seconds / 5) * 5)} 秒` : `约 ${Math.round(seconds / 60)} 分钟`;
+  return estimate.cost === null ? time : `${time} · 约 ¥${(estimate.cost * count).toFixed(2)}`;
+}
 
 interface RoadmapViewProps {
   roadmap: RoadmapData;
   nodeId: string;
   onSelect: (nodeId: string) => void;
   onRead: (itemId: string, nodeId: string) => void;
-  onScan: (nodeId: string) => void;
+  onScan: (nodeIds: string[]) => void;
   onClip: (nodeId: string, url?: string) => void;
   onAudit: (runId: string) => void;
   onChanged: () => void;
   notify: (message: string) => void;
-  scanProgress?: { nodeId: string; message: string };
+  scanProgress?: { nodeId: string; batch: boolean; message: string };
   scanOutcome?: ScanOutcome;
+  scanEstimate?: ScanEstimate;
   scanBusy: boolean;
 }
 
@@ -86,40 +95,42 @@ function RoadmapIndex({ steps, selected, next, onSelect }: {
   </nav>;
 }
 
-function RoadmapMaterials({ items, references, nodeId, onRead, onScan, onClip, onAudit, scanBusy, scanProgress, scanOutcome }: Pick<RoadmapViewProps,
-  "nodeId" | "onRead" | "onScan" | "onClip" | "onAudit" | "scanBusy" | "scanProgress" | "scanOutcome"> & {
+function RoadmapMaterials({ items, references, nodeId, onRead, onScan, onClip, onAudit, scanBusy, scanProgress, scanOutcome, scanEstimate }: Pick<RoadmapViewProps,
+  "nodeId" | "onRead" | "onScan" | "onClip" | "onAudit" | "scanBusy" | "scanProgress" | "scanOutcome" | "scanEstimate"> & {
     items: Material[];
     references: readonly LearningReference[];
   }) {
   const id = useId();
   const readCount = items.filter(({ is_read }) => is_read).length;
-  const scanMessage = scanProgress?.nodeId === nodeId ? scanProgress.message : undefined;
+  const scanMessage = scanProgress?.nodeId === nodeId && !scanProgress.batch ? scanProgress.message : undefined;
   const outcome = scanOutcome?.nodeId === nodeId ? scanOutcome : undefined;
+  const estimate = estimateLabel(scanEstimate);
   return <section className="roadmap-panel" aria-labelledby={id}>
     <div className="roadmap-panel-heading">
-      <h3 id={id}>节点资料</h3>
-      {items.length > 0 && <p className="roadmap-panel-summary">已入账 {readCount} / {items.length} 篇</p>}
+      <h3 id={id}>这一步的资料</h3>
+      {items.length > 0 && <p className="roadmap-panel-summary">已读 {readCount} / {items.length} 篇</p>}
     </div>
     <div className="roadmap-material-actions">
-      <button type="button" className="button secondary roadmap-control" onClick={() => onScan(nodeId)} disabled={scanBusy}>
-        {scanMessage ? "检索中" : "检索资料"}
+      <button type="button" className="button secondary roadmap-control" onClick={() => onScan([nodeId])} disabled={scanBusy}>
+        {scanMessage ? "正在找资料" : items.length ? "再找一些" : "自动找资料"}
       </button>
-      <button type="button" className="button secondary roadmap-control" onClick={() => onClip(nodeId)}>导入资料</button>
+      <button type="button" className="button secondary roadmap-control" onClick={() => onClip(nodeId)}>导入已有文章</button>
     </div>
+    {!scanMessage && estimate && <p className="roadmap-panel-summary roadmap-estimate">自动找资料{estimate}，参考最近几次检索</p>}
     {scanMessage && <p className="roadmap-panel-summary" role="status">{scanMessage}</p>}
     {outcome && <div className="roadmap-scan-result">
       <div><p><strong>{outcome.title}</strong></p><p className="roadmap-panel-summary">{outcome.detail}</p></div>
-      <button type="button" className="quiet roadmap-control" onClick={() => onAudit(outcome.runId)}>查看本轮审计</button>
+      <button type="button" className="quiet roadmap-control" onClick={() => onAudit(outcome.runId)}>查看筛选详情</button>
     </div>}
     {items.length ? <ul className="roadmap-material-list" role="list">
       {items.map(item => <li key={item.id}>
         <button type="button" className="roadmap-material" onClick={() => onRead(item.id, nodeId)}>
-          <span className="roadmap-material-type">{itemTypes[item.item_type]}{item.is_read && <span>已入账</span>}</span>
+          <span className="roadmap-material-type">{itemTypes[item.item_type]}{item.is_read && <span>已读</span>}</span>
           <span className="roadmap-material-name">{item.title}</span>
           <span className="roadmap-material-arrow" aria-hidden="true">↗</span>
         </button>
       </li>)}
-    </ul> : !outcome && !references.length && <p className="roadmap-panel-empty">还没有资料。可以检索，或导入已有原文。</p>}
+    </ul> : !outcome && !references.length && <p className="roadmap-panel-empty">还没有资料。可以让系统自动找，或导入你已经收藏的文章。</p>}
     {references.length > 0 && <section className="roadmap-references" aria-labelledby={`${id}-references`}>
       <h4 id={`${id}-references`}>可直接阅读的参考</h4>
       <ul role="list">
@@ -195,8 +206,8 @@ function RoadmapJournal({ topicId, nodeId, items, entries, onChanged, notify, te
   </section>;
 }
 
-function RoadmapDetail({ roadmap, step, next, onSelect, onRead, onScan, onClip, onAudit, onChanged, notify, scanProgress, scanOutcome, scanBusy }:
-  Omit<RoadmapViewProps, "nodeId"> & { step: RoadmapStep; next?: RoadmapStep }) {
+function RoadmapDetail({ roadmap, step, next, steps, onSelect, onRead, onScan, onClip, onAudit, onChanged, notify, scanProgress, scanOutcome, scanEstimate, scanBusy }:
+  Omit<RoadmapViewProps, "nodeId"> & { step: RoadmapStep; next?: RoadmapStep; steps: RoadmapStep[] }) {
   const { node, state } = step;
   const { topic } = roadmap;
   const items = roadmap.items.filter(item => item.node_id === node.id);
@@ -205,21 +216,32 @@ function RoadmapDetail({ roadmap, step, next, onSelect, onRead, onScan, onClip, 
     reference,
     step: roadmap.nodes.find(candidate => candidate.id === reference) ?? roadmap.nodes.find(candidate => candidate.code === reference),
   }));
+  const unread = items.find(item => !item.is_read);
+  const stageMissing = steps.filter(({ node: candidate, state: candidateState }) => candidate.stage === node.stage
+    && candidateState !== "completed" && !roadmap.items.some(item => item.node_id === candidate.id)).map(({ node: candidate }) => candidate.id);
+  const batchMessage = scanProgress?.batch ? scanProgress.message : undefined;
+  const singleScan = scanProgress?.nodeId === node.id && !scanProgress.batch;
   const headingId = useId();
   const textarea = useRef<HTMLTextAreaElement>(null);
   const [changing, setChanging] = useState(false);
+  const [finishing, setFinishing] = useState(false);
+  const [deliverable, setDeliverable] = useState("");
   const [error, setError] = useState("");
 
-  async function changeCompletion() {
+  async function changeCompletion(completed: boolean, event?: FormEvent) {
+    event?.preventDefault();
     if (changing || state === "blocked") return;
-    const completed = state !== "completed";
+    const summary = deliverable.trim();
+    if (completed && !summary) return;
     onSelect(node.id);
     setChanging(true);
     setError("");
     try {
-      await api.setRoadmapCompletion(topic.id, node.id, { completed });
+      await api.setRoadmapCompletion(topic.id, node.id, completed ? { completed, deliverable: summary } : { completed });
       onChanged();
-      notify(completed ? "已完成此学习节点。" : "已重新打开此学习节点。");
+      notify(completed ? "这一步已完成，成果已写入学习记录。" : "已重新打开这一步。");
+      setFinishing(false);
+      setDeliverable("");
     } catch (error) {
       setError(error instanceof Error ? error.message : "更新节点失败。");
     } finally {
@@ -235,7 +257,7 @@ function RoadmapDetail({ roadmap, step, next, onSelect, onRead, onScan, onClip, 
       </header>
       <h2 id={headingId}>{node.title}</h2>
       <div className="roadmap-deliverable">
-        <h3>本步交付物</h3>
+        <h3>完成标准：做出这个成果</h3>
         <p>{node.deliverable}</p>
       </div>
       {prerequisites.length > 0 && <section className="roadmap-prerequisites" aria-labelledby={`${headingId}-dependencies`}>
@@ -250,26 +272,62 @@ function RoadmapDetail({ roadmap, step, next, onSelect, onRead, onScan, onClip, 
           </li>)}
         </ul>
       </section>}
+      {state === "ready" && !finishing && <div className="roadmap-next">
+        <p className="roadmap-next-label">建议现在做</p>
+        {unread ? <div className="roadmap-next-row">
+          <p><span className="roadmap-next-kind">{itemTypes[unread.item_type]}</span>{unread.title}</p>
+          <button type="button" className="button roadmap-control roadmap-primary" onClick={() => onRead(unread.id, node.id)}>
+            开始阅读 <span aria-hidden="true">→</span>
+          </button>
+        </div> : items.length ? <div className="roadmap-next-row">
+          <p>资料已读完。按完成标准动手做一遍，然后提交成果。</p>
+          <button type="button" className="button roadmap-control roadmap-primary" onClick={() => setFinishing(true)}>提交成果</button>
+        </div> : <div className="roadmap-next-row">
+          <p>这一步还没有资料。{estimateLabel(scanEstimate) && <span className="roadmap-panel-summary">自动找资料{estimateLabel(scanEstimate)}</span>}</p>
+          <button type="button" className="button roadmap-control roadmap-primary" onClick={() => onScan([node.id])} disabled={scanBusy}>
+            {singleScan ? "正在找资料" : "自动找资料"}
+          </button>
+        </div>}
+        {singleScan && <p className="roadmap-panel-summary" role="status">{scanProgress?.message}</p>}
+      </div>}
+      {finishing && state === "ready" && <form className="roadmap-finish" onSubmit={event => void changeCompletion(true, event)}>
+        <label htmlFor={`${headingId}-deliverable`}>你的成果</label>
+        <textarea id={`${headingId}-deliverable`} value={deliverable} onChange={event => setDeliverable(event.currentTarget.value)}
+          rows={3} maxLength={12000} required autoFocus readOnly={changing}
+          placeholder="贴一个链接，或用几句话写下你做了什么、结果如何。" />
+        <div className="roadmap-current-actions">
+          <button className="button roadmap-control roadmap-primary" disabled={changing || !deliverable.trim()}>
+            {changing ? "正在提交" : "提交并完成这一步"}
+          </button>
+          <button type="button" className="quiet roadmap-control" onClick={() => setFinishing(false)}>取消</button>
+        </div>
+      </form>}
       <footer className="roadmap-current-actions">
         {state === "blocked" ? <p className="roadmap-panel-summary">
-          {prerequisites.length ? "完成前置节点后即可标记完成。" : "此节点暂未解锁。"}
-        </p> : <>
-          <button type="button" className={`button roadmap-control ${state === "completed" ? "secondary" : "roadmap-primary"}`}
-            onClick={() => void changeCompletion()} disabled={changing}>
-            {changing ? "正在更新" : state === "completed" ? "重新打开节点" : "标记完成"}
+          {prerequisites.length ? "先完成上面的前置节点，这一步才能提交成果。可以提前找资料预习。" : "此节点暂未解锁。"}
+        </p> : state === "completed" ? <>
+          {next && <button type="button" className="button roadmap-control roadmap-primary"
+            onClick={() => onSelect(next.node.id)}>继续下一步 <span aria-hidden="true">→</span></button>}
+          <button type="button" className="quiet roadmap-control" onClick={() => void changeCompletion(false)} disabled={changing}>
+            {changing ? "正在更新" : "重新打开"}
           </button>
-          {state === "completed" && next && <button type="button" className="button roadmap-control roadmap-primary"
-            onClick={() => onSelect(next.node.id)}>继续学习 <span aria-hidden="true">→</span></button>}
-        </>}
+        </> : !finishing && (unread || !items.length) && <button type="button" className="quiet roadmap-control"
+          onClick={() => setFinishing(true)}>已经做完了？提交成果</button>}
         <button type="button" className="quiet roadmap-control roadmap-note-shortcut" onClick={() => textarea.current?.focus()}>
           写学习笔记
         </button>
+        {stageMissing.length > 1 && <button type="button" className="quiet roadmap-control" onClick={() => onScan(stageMissing)}
+          disabled={scanBusy}>
+          为{stageNames[node.stage]}阶段 {stageMissing.length} 个节点一起找资料
+          {estimateLabel(scanEstimate, stageMissing.length) && <span className="roadmap-panel-summary">（{estimateLabel(scanEstimate, stageMissing.length)}）</span>}
+        </button>}
+        {batchMessage && <p className="roadmap-panel-summary roadmap-batch-status" role="status">{batchMessage}</p>}
         {error && <p className="inline-error" role="alert">{error}</p>}
       </footer>
     </section>
     <div className="roadmap-support">
       <RoadmapMaterials nodeId={node.id} items={items} references={learningReferences(topic, node)}
-        onRead={onRead} onScan={onScan} onClip={onClip}
+        onRead={onRead} onScan={onScan} onClip={onClip} scanEstimate={scanEstimate}
         onAudit={onAudit} scanProgress={scanProgress} scanOutcome={scanOutcome} scanBusy={scanBusy} />
       <RoadmapJournal topicId={topic.id} nodeId={node.id} items={items} entries={entries}
         onChanged={onChanged} notify={notify} textareaRef={textarea} />
@@ -302,14 +360,13 @@ export function RoadmapView({ nodeId, ...props }: RoadmapViewProps) {
   return <main className="page roadmap">
     <header className="roadmap-header">
       <div>
-        <p className="section-label">学习路线</p>
         <h1>{topic.name}</h1>
         {topic.user_background && <details className="roadmap-background">
-          <summary>学习背景与目标</summary>
+          <summary>我的目标</summary>
           <p>{topic.user_background}</p>
         </details>}
         {sources.length > 0 && <details className="roadmap-background roadmap-sources">
-          <summary>整条路线的生成参考 <span className="metric">· {sources.length}</span></summary>
+          <summary>路线依据 <span className="metric">· {sources.length} 个来源</span></summary>
           <ul role="list">{sources.map(source => <li key={source.url}>
             <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
             <span>{source.host}{source.published_at ? ` · ${dateLabel(source.published_at)}` : ""}</span>
@@ -317,14 +374,16 @@ export function RoadmapView({ nodeId, ...props }: RoadmapViewProps) {
         </details>}
       </div>
       <section className="roadmap-progress" aria-label="路线进度">
-        <p className="roadmap-progress-heading"><span>路线进度</span><span className="roadmap-percentage metric">{percent}%</span></p>
+        <p className="roadmap-progress-heading">
+          <span>已完成 <strong className="metric">{completed}</strong> / {steps.length} 步</span>
+          <span className="roadmap-percentage metric">{percent}%</span>
+        </p>
         <progress value={completed} max={Math.max(1, steps.length)} aria-label="已完成节点" />
-        <p className="roadmap-progress-count">已完成 <strong>{completed}</strong> / {steps.length} 个节点</p>
       </section>
     </header>
     {selected ? <div className="roadmap-workspace">
       <RoadmapIndex key={topic.id} steps={steps} selected={selected.node.id} next={next?.node.id} onSelect={props.onSelect} />
-      <RoadmapDetail key={selected.node.id} {...props} step={selected} next={next} />
+      <RoadmapDetail key={selected.node.id} {...props} step={selected} next={next} steps={steps} />
     </div> : <section className="roadmap-panel roadmap-empty">
       <h2>这个主题还没有路线节点</h2>
     </section>}

@@ -28,8 +28,8 @@ export function SynthesisPanel({ topicId, items, onRead, notify }: {
     finally { setBusy(false); }
   }
   return <aside className="synthesis">
-    <h2>多源对比研读台</h2>
-    {items.length < 2 ? <p className="meta">至少入刊两篇文章后即可横向对比。</p> : <>
+    <h2>多篇对比提问</h2>
+    {items.length < 2 ? <p className="meta">至少收录两篇文章后，就能把它们放在一起对比提问。</p> : <>
       <p className="meta">选择 2–6 篇文章 <span className="metric">· {selected.length} 已选</span></p>
       <ul className="synthesis-sources">
         {items.map(item => <li key={item.id}>
