@@ -11,7 +11,7 @@ it("replays ten high-noise Chinese results through the search adapter, funnel, m
     const { report, path, anchorSearches, rawHits } = await replayHighNoise(directory);
     expect(anchorSearches).toBeGreaterThan(0);
     expect(rawHits).toBe(10);
-    expect(report.run).toMatchObject({ total_fetched: 9, total_passed: 3, search_api_calls: 4 });
+    expect(report.run).toMatchObject({ total_fetched: 7, total_passed: 3, search_api_calls: 4 });
     expect(report.attempts).toHaveLength(9);
     expect(report.run.prompt_tokens).toBeGreaterThan(0);
     expect(report.run.api_calls.length).toBeGreaterThan(4);

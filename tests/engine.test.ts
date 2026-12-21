@@ -93,7 +93,7 @@ describe("end-to-end filtering and audit", () => {
       expect(forbidden).toMatchObject({ funnel_status: "FETCH_FAILED", reject_reason: "HTTP 403" });
       expect(timeout).toMatchObject({ funnel_status: "FETCH_FAILED", reject_reason: "抓取超时" });
       const excerpt = JSON.parse(calls[0]).document.markdown as string;
-      expect(excerpt.length).toBeLessThanOrEqual(6_000);
+      expect(excerpt.length).toBeLessThanOrEqual(8_000);
       expect(excerpt).toContain("# 对照方案");
       expect(excerpt).toContain("## 结论");
       const [item] = repo.listKnowledgeItems({ run_id: first.id });

@@ -54,6 +54,49 @@ function searchQuery(query: string): string {
   return query.replace(/(?:^|\s)after:\d{4}-\d{2}-\d{2}(?=\s|$)/gu, " ").trim();
 }
 
+const githubStopwords = new Set([
+  "a", "an", "and", "case", "for", "from", "how", "in", "of", "on", "open", "or", "result", "results",
+  "source", "study", "the", "to", "using", "via", "with",
+]);
+const githubPriority = ["agent", "benchmark", "evaluation", "reproducibility", "failure", "classification", "harness", "wilson"];
+
+/** GitHub search rejects Chinese exclusion words and returns nothing for a long AND of generic words. */
+export function githubSearchQuery(query: string): string {
+  const cleaned = searchQuery(query)
+    .replace(/(?:^|\s)-?(?:is|visibility|pushed|archived):[^\s]+/giu, " ")
+    .replace(/(?:^|\s)-[^\s]*[\u4e00-\u9fff][^\s]*/gu, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
+  const tokens: string[] = [];
+  const seen = new Set<string>();
+  for (const token of cleaned.split(" ")) {
+    const key = token.toLowerCase();
+    if (githubStopwords.has(key) || /[\u4e00-\u9fff]/u.test(token) || seen.has(key)) continue;
+    seen.add(key);
+    tokens.push(token);
+  }
+  if (tokens.length <= 3) return tokens.join(" ");
+  const ranked = [
+    ...githubPriority.flatMap((term) => tokens.filter((token) => token.toLowerCase() === term)),
+    ...tokens.filter((token) => !githubPriority.includes(token.toLowerCase())),
+  ];
+  return ranked.slice(0, 3).join(" ");
+}
+
+function transientSearchFailure(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /timeout|aborted|AbortError|fetch failed|ECONN|ENOTFOUND|ETIMEDOUT|socket|HTTP (?:429|5\d\d)\b/iu.test(message);
+}
+
+async function serviceJsonWithRetry(endpoint: string, options: RequestInit, timeoutMs: number): Promise<unknown> {
+  try {
+    return await serviceJson(endpoint, options, timeoutMs);
+  } catch (error) {
+    if (!transientSearchFailure(error)) throw error;
+    return serviceJson(endpoint, options, timeoutMs);
+  }
+}
+
 /** Default Bocha exclusions for known low-quality SEO aggregates. */
 export const BOCHA_DEFAULT_SITE_EXCLUDES = ["php.cn"] as const;
 
@@ -101,7 +144,7 @@ abstract class WebSearchAdapter implements SearchAdapter {
       provider: this.name,
       stage: input.stage ?? "acquisition",
       cnyPerThousandRequests: this.config.search[this.name].cnyPerThousandRequests,
-    }, async () => parse(await serviceJson(endpoint, {
+    }, async () => parse(await serviceJsonWithRetry(endpoint, {
       method: "POST",
       headers: { "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
@@ -285,8 +328,7 @@ export class GitHubAdapter implements SearchAdapter {
     const limit = limitResults(input.limit, 20);
     const { apiKey, cnyPerThousandRequests } = this.config.search.github;
     if (!limit || !apiKey || (input.intent && input.intent !== "CASE_STUDY")) return [];
-    const query = searchQuery(input.query)
-      .replace(/(?:^|\s)-?(?:is|visibility|pushed|archived):[^\s]+/giu, " ").trim();
+    const query = githubSearchQuery(input.query);
     if (!query) return [];
     const recent = new Date();
     recent.setUTCFullYear(recent.getUTCFullYear() - 1);
@@ -304,7 +346,7 @@ export class GitHubAdapter implements SearchAdapter {
     };
     const track = { provider: this.name, stage: input.stage ?? "acquisition", cnyPerThousandRequests: cnyPerThousandRequests ?? 0 };
     const repositories = await this.telemetry.track({ kind: "search", ...track }, async () =>
-      githubResponse.parse(await serviceJson(url.href, { headers }, this.config.fetchTimeoutMs)).items,
+      githubResponse.parse(await serviceJsonWithRetry(url.href, { headers }, this.config.fetchTimeoutMs)).items,
     );
     const results = repositories.flatMap((value) => {
       const repository = githubRepository.safeParse(value);

@@ -3,7 +3,7 @@ import OpenAI, { APIConnectionTimeoutError, APIError, type ClientOptions } from 
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { z } from "zod";
 import type { Config, ModelProfile } from "../config.js";
-import { jsonOutputInstruction, jsonRepairInput, jsonRepairInstruction } from "../prompts/repair.js";
+import { jsonLengthRepairInstruction, jsonOutputInstruction, jsonRepairInput, jsonRepairInstruction } from "../prompts/repair.js";
 import type { Telemetry } from "../telemetry.js";
 import { embedLocally, localEmbeddingIdentity } from "./local-embedding.js";
 
@@ -137,19 +137,27 @@ export function createModelGateway(config: Config, telemetry: Telemetry, options
       if (input === undefined) throw new TypeError("模型输入必须可以序列化为 JSON");
 
       const attempt = async (number: number, previousError?: ModelOutputError): Promise<T> => {
+        const truncated = previousError?.issues.some((issue) => issue.includes("输出上限")) ?? false;
         const system = [request.system, jsonOutputInstruction];
         if (previousError) system.push(jsonRepairInstruction);
+        if (truncated) system.push(jsonLengthRepairInstruction);
         const messages: ChatCompletionMessageParam[] = [
           { role: "system", content: system.join("\n\n") },
           { role: "user", content: input },
         ];
         if (previousError) {
-          messages.push({ role: "user", content: jsonRepairInput(previousError.responseText, previousError.issues) });
+          messages.push({
+            role: "user",
+            content: jsonRepairInput(truncated ? null : previousError.responseText, previousError.issues),
+          });
         }
 
+        const maxTokens = truncated && request.maxTokens
+          ? Math.max(request.maxTokens, Math.ceil(request.maxTokens * 1.5))
+          : request.maxTokens;
         const tokenLimit = endpoint.hostname === "api.openai.com"
-          ? { max_completion_tokens: request.maxTokens }
-          : { max_tokens: request.maxTokens };
+          ? { max_completion_tokens: maxTokens }
+          : { max_tokens: maxTokens };
         const thinking = config.disableThinking && endpoint.hostname === "api.deepseek.com"
           ? { thinking: { type: "disabled" } }
           : {};

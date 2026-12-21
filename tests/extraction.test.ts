@@ -256,6 +256,43 @@ describe("Stage 4 knowledge extraction", () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
+  it("accepts equivalent number spellings and quotes that only differ by blank lines", async () => {
+    const quote = "In an illustrative 150-task case, a 2.4-point lead carried a 95 percent interval from -3.1 to +8.2 points.";
+    const spaced = "常见调整策略：\n\n- 增加流量分配 ：缩短周期";
+    const source = `${quote}\nprint(estimate_duration(94384, 500000, 0.1))\n85% vs 78% 看起来差 7 个点。\n3 个点（85% vs 82%） | ~2000 | 差异小，要很多样本\n1 个点 | ~18000 | 接近噪声\n常见调整策略：\n\n \n\n- 增加流量分配 ：缩短周期`;
+    const card = {
+      ...blog,
+      knowledge_delta: "对照实验要报告 95% 区间，而不是只看点估计。",
+      candidate_claims: ["示意案例用了 150 个任务，日活按 500,000 估算实验天数，样本不够时 7 个百分点的差距也不能下结论。差距 3 个点约需 2000，1 个点约需更大样本。"],
+      evidence_quotes: [quote, spaced],
+      payload: { ...blog.payload, core_thesis: "小样本领先应报告 95% 区间。" },
+      quiz: {
+        prompt: "基线 3%，想检出 0.3 个百分点提升时，先算什么？",
+        correctId: "A",
+        options: [
+          { id: "A", text: "每组样本量", feedback: "先固定可检测效应再算样本。" },
+          { id: "B", text: "封面颜色", feedback: "颜色不是样本量公式的输入。" },
+          { id: "C", text: "发布时段", feedback: "时段不是这一步的计算对象。" },
+        ],
+      },
+    };
+    const { model, fetch } = setup(card);
+    await expect(extractKnowledge(document(source), {
+      ...context,
+      judgment: { ...judgment, itemType: "BLOG", knowledgeDelta: card.knowledge_delta },
+    }, model)).resolves.toMatchObject({
+      evidence_quotes: [
+        quote,
+        "常见调整策略：\n\n \n\n- 增加流量分配 ：缩短周期",
+        "print(estimate_duration(94384, 500000, 0.1))",
+        "85% vs 78% 看起来差 7 个点。",
+        "3 个点（85% vs 82%） | ~2000 | 差异小，要很多样本",
+        "1 个点 | ~18000 | 接近噪声",
+      ],
+    });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("rejects a mix of grounded and invented quotes even if more than half are grounded", async () => {
     const mixed = { ...blog, evidence_quotes: [...steps, "无法在原文找到的引语。"] };
     const { model } = setup(mixed, mixed);
@@ -272,7 +309,7 @@ describe("Stage 4 knowledge extraction", () => {
     expect(result).toMatchObject({ item_type: "CASE_STUDY", scores: judgment.scores, knowledge_delta: judgment.knowledgeDelta });
     expect(result.evidence_quotes).toEqual(shared.evidence_quotes);
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(requestBody(fetch, 1)).toMatchObject({ model: "extractor-model", max_completion_tokens: 2_400 });
+    expect(requestBody(fetch, 1)).toMatchObject({ model: "extractor-model", max_completion_tokens: 4_096 });
   });
 
   it("downgrades a clickbait case with fabricated results and no documented workflow to BLOG in one repair", async () => {
@@ -349,15 +386,17 @@ describe("Stage 4 knowledge extraction", () => {
     }
   });
 
-  it("checks judge-authored quantities before persisting the authoritative knowledge delta", async () => {
+  it("keeps a card when the judge copies a deliverable quantity the article does not contain", async () => {
     const unverifiedJudgment = { ...judgment, knowledgeDelta: "对照表显示延迟下降 90%。" };
     const { model, fetch } = setup(blog, blog);
-    const result = extractKnowledge(document([...steps, outcome].join("\n")), { ...context, judgment: unverifiedJudgment }, model);
 
-    await expect(result).rejects.toMatchObject({
-      attempts: 2, issues: [expect.stringContaining("$.knowledge_delta")],
-    });
-    expect(fetch).toHaveBeenCalledTimes(2);
+    const result = await extractKnowledge(document([...steps, outcome].join("\n")), {
+      ...context, judgment: unverifiedJudgment,
+    }, model);
+
+    expect(result.knowledge_delta).toBe("对照表显示延迟下降。");
+    expect(result.knowledge_delta).not.toContain("90");
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("sends a bounded excerpt for long input while validating quotes against the full normalized source", async () => {

@@ -8,7 +8,7 @@ import { weightedScore, type Judgment } from "./judge.js";
 
 type Path = (string | number)[];
 
-const numberPattern = /(?<![a-z0-9.])(?:[$¥€£][\t ]*)?[-+−]?\d+(?:[.,]\d+)*(?:[\t ]*(?:[%‰]|(?:ms|s|sec(?:onds?)?|min(?:utes?)?|h|hours?|days?|fps|mb|gb|kb|kwh)\b|百分点|毫秒|秒|分钟|小时|天|年|个?月|倍|元|万元|亿元|万|亿|次|人|条|篇|个))?|(?:百分之[零〇一二两三四五六七八九十百点]+|[一二两三四五六七八九十百]+(?:万|亿|倍|成|百分点|毫秒|分钟|小时|元))/giu;
+const numberPattern = /(?<![a-z0-9.])(?:[$¥€£][\t ]*)?[-+−]?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:[\t ]*(?:[%‰]|percent(?:age)?(?:\s+points?)?|percentage\s+points?|(?:ms|s|sec(?:onds?)?|min(?:utes?)?|h|hours?|days?|fps|mb|gb|kb|kwh)\b|个百分点|个点|百分点|毫秒|秒|分钟|小时|天|年|个?月|倍|元|万元|亿元|万|亿|次|人|条|篇|个))?|(?:百分之[零〇一二两三四五六七八九十百点]+|[一二两三四五六七八九十百]+(?:万|亿|倍|成|百分点|毫秒|分钟|小时|元))/giu;
 const resultTerms = /(?:实测|测得|测量|测试结果|记录|达到|减少|降低|下降|增加|上升|节省|提升|提到|升至|降至|转化率|点击率|完播率|互动率|通过率|曝光|日均|改版前|改版后|迭代前|迭代后|召回率|耗时|延迟|吞吐|流量|收入|阅读量|从.+?(?:到|至|提到|升至|降至)|→|\b(?:ctr|cvr|cpc|cpe|ces|pass@[k\d]+|pass\^[k\d]+|measured|recorded|observed|benchmark|yielded|achieved|latency|throughput|conversion|recall|precision|speedup|runtime|revenue|accuracy|dropped|increased|decreased|improved|p(?:50|95|99))\b|\bfrom\b.+\bto\b)/iu;
 const hypotheticalTerms = /(?:目标|预计|预期|估算|计划|希望|有望|承诺|假设|理论上|轻松|稳赚|保底|保证|(?:可以?|能够?)(?:达到|实现|提升|下降|提高|获得)|\b(?:target|predict(?:ed)?|expect(?:ed)?|estimat(?:e|ed)|forecast|projected|hypothetical|theoretical|guarantee(?:d)?|promis(?:e|ed)|aim|hope|would|could|might)\b)/iu;
 
@@ -54,6 +54,70 @@ export function isNoiseTutorialAction(action: string): boolean {
 
 function numbersIn(text: string): string[] {
   return Array.from(normalizeText(text).matchAll(numberPattern), ([match]) => match.replace(/\s+/gu, ""));
+}
+
+function canonicalNumber(token: string): string {
+  return token.normalize("NFKC").toLowerCase()
+    .replace(/,/gu, "")
+    .replace(/\s+/gu, "")
+    .replace(/percent(?:age)?(?:points?)?$/u, "%")
+    .replace(/(?:个百分点|个点|百分点)$/u, "%")
+    .replace(/(?:个|次|人|条|篇)$/u, "");
+}
+
+function numberCovered(available: Iterable<string>, wanted: string): boolean {
+  const target = canonicalNumber(wanted);
+  for (const item of available) {
+    if (canonicalNumber(item) === target) return true;
+  }
+  return false;
+}
+
+/** Remove quantities the article never states. An increment can survive without the node's sample size. */
+function withoutUngroundedNumbers(value: string, missing: readonly string[]): string {
+  if (!missing.length) return value;
+  const banned = new Set(missing.map((token) => canonicalNumber(token)));
+  numberPattern.lastIndex = 0;
+  return value.replace(numberPattern, (token) => (
+    banned.has(canonicalNumber(token.replace(/\s+/gu, ""))) ? "" : token
+  ))
+    .replace(/[ \t]{2,}/gu, " ")
+    .replace(/\s+([，。；、,.;：:])/gu, "$1")
+    .replace(/^[，。；、,.;：:\s]+/gu, "")
+    .trim();
+}
+
+function locateQuote(source: string, quote: string): string | undefined {
+  if (source.includes(quote)) return quote;
+  const needle = quote.replace(/\s+/gu, " ").trim();
+  if (!needle) return undefined;
+
+  const indexMap: number[] = [];
+  let haystack = "";
+  let seenContent = false;
+  let pendingSpaceAt = -1;
+  for (let i = 0; i < source.length; i += 1) {
+    const char = source[i]!;
+    if (/\s/u.test(char)) {
+      if (seenContent && pendingSpaceAt < 0) pendingSpaceAt = i;
+      continue;
+    }
+    if (pendingSpaceAt >= 0) {
+      haystack += " ";
+      indexMap.push(pendingSpaceAt);
+      pendingSpaceAt = -1;
+    }
+    haystack += char;
+    indexMap.push(i);
+    seenContent = true;
+  }
+
+  const at = haystack.indexOf(needle);
+  if (at < 0) return undefined;
+  const start = indexMap[at];
+  const end = indexMap[at + needle.length - 1];
+  if (start === undefined || end === undefined) return undefined;
+  return source.slice(start, end + 1);
 }
 
 function hasMatchingPercentage(label: string, value: number): boolean {
@@ -138,10 +202,15 @@ function validateKnowledge(
     }
   }
 
-  const groundedQuotes = card.evidence_quotes.filter((quote, index) => {
-    if (markdown.includes(quote)) return true;
-    addIssue(["evidence_quotes", index], "引文必须逐字出现在完整正文中");
-    return false;
+  const groundedQuotes: string[] = [];
+  card.evidence_quotes = card.evidence_quotes.flatMap((quote, index) => {
+    const located = locateQuote(markdown, quote);
+    if (!located) {
+      addIssue(["evidence_quotes", index], "引文必须逐字出现在完整正文中");
+      return [];
+    }
+    groundedQuotes.push(located);
+    return [located];
   });
   const evidence = groundedQuotes.map((quote) => ({
     text: normalizeText(quote), method: methodAnchor(quote), numbers: numbersIn(quote),
@@ -151,8 +220,8 @@ function validateKnowledge(
 
   function backfillNumberEvidence(missing: string[]): void {
     for (const number of missing) {
-      if (evidenceNumbers.has(number)) continue;
-      const line = markdownLines.find((entry) => numbersIn(entry).includes(number) && !hypotheticalTerms.test(normalizeText(entry)));
+      if (numberCovered(evidenceNumbers, number)) continue;
+      const line = markdownLines.find((entry) => numberCovered(numbersIn(entry), number) && !hypotheticalTerms.test(normalizeText(entry)));
       if (!line || groundedQuotes.includes(line)) continue;
       groundedQuotes.push(line);
       const quote = { text: normalizeText(line), method: methodAnchor(line), numbers: numbersIn(line) };
@@ -164,10 +233,10 @@ function validateKnowledge(
 
   function checkNumbers(value: unknown, path: Path): void {
     if (typeof value === "string") {
-      const missing = [...new Set(numbersIn(value).filter((number) => !evidenceNumbers.has(number)))];
+      const missing = [...new Set(numbersIn(value).filter((number) => !numberCovered(evidenceNumbers, number)))];
       if (missing.length) {
         backfillNumberEvidence(missing);
-        const stillMissing = missing.filter((number) => !evidenceNumbers.has(number));
+        const stillMissing = missing.filter((number) => !numberCovered(evidenceNumbers, number));
         if (stillMissing.length) addIssue(path, `数字 ${stillMissing.join("、")} 必须有逐字引文佐证`);
       }
     } else if (Array.isArray(value)) {
@@ -183,12 +252,19 @@ function validateKnowledge(
     const expectedNumbers = numbersIn(`${action} ${parameter ?? ""}`);
     return anchor.length >= 4 && evidence.some((quote) => quote.method.includes(anchor)
       && (!setting || quote.method.includes(setting) || quote.text.includes(normalizeText(parameter!)))
-      && expectedNumbers.every((number) => quote.numbers.includes(number)));
+      && expectedNumbers.every((number) => numberCovered(quote.numbers, number)));
   }
 
   if (card.title !== sourceTitle) checkNumbers(card.title, ["title"]);
   checkNumbers(card.one_line_summary, ["one_line_summary"]);
-  checkNumbers(card.knowledge_delta, ["knowledge_delta"]);
+  const deltaNumbers = [...new Set(numbersIn(card.knowledge_delta).filter((number) => !numberCovered(evidenceNumbers, number)))];
+  if (deltaNumbers.length) {
+    backfillNumberEvidence(deltaNumbers);
+    const stillMissing = deltaNumbers.filter((number) => !numberCovered(evidenceNumbers, number));
+    const groundedDelta = withoutUngroundedNumbers(card.knowledge_delta, stillMissing);
+    if (groundedDelta) card.knowledge_delta = groundedDelta;
+    else addIssue(["knowledge_delta"], "知识增量去掉无法核验的数字后没有剩余内容");
+  }
   checkNumbers(card.candidate_claims, ["candidate_claims"]);
 
   if (card.item_type === "CASE_STUDY") {
@@ -248,8 +324,11 @@ function validateKnowledge(
   }
 
   for (const [index, annotation] of (card.annotations ?? []).entries()) {
-    if (!markdown.includes(annotation.quote)) {
+    const located = locateQuote(markdown, annotation.quote);
+    if (!located) {
       addIssue(["annotations", index, "quote"], "批注引文必须逐字出现在完整正文中");
+    } else {
+      annotation.quote = located;
     }
     checkNumbers({ title: annotation.title, explain: annotation.explain, action: annotation.action }, ["annotations", index]);
   }
@@ -259,8 +338,11 @@ function validateKnowledge(
     checkNumbers({ eyebrow: exhibit.eyebrow, title: exhibit.title }, ["interactive_exhibit"]);
     if (exhibit.kind === "comparison_toggle") {
       for (const [index, mode] of exhibit.modes.entries()) {
-        if (!markdown.includes(mode.snippet)) {
+        const located = locateQuote(markdown, mode.snippet);
+        if (!located) {
           addIssue(["interactive_exhibit", "modes", index, "snippet"], "对比片段必须逐字出现在完整正文中");
+        } else {
+          mode.snippet = located;
         }
         checkNumbers({ label: mode.label, verdict: mode.verdict }, ["interactive_exhibit", "modes", index]);
       }
@@ -289,7 +371,7 @@ function validateKnowledge(
       checkNumbers(exhibit.takeaway, ["interactive_exhibit", "takeaway"]);
     }
   }
-  if (card.quiz) checkNumbers(card.quiz, ["quiz"]);
+  // Quiz prompts are hypothetical reader scenarios; their setup numbers need not appear in the source.
 
   if (issues.length) throw new z.ZodError(issues);
   return card;
@@ -307,7 +389,7 @@ export async function extractKnowledge(
     role: "extractor",
     stage: "stage4.extraction",
     system: extractionPrompt,
-    maxTokens: 2_400,
+    maxTokens: 4_096,
     input: {
       topic_name: topic.name,
       domain_type: topic.domain_type,

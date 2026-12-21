@@ -115,6 +115,20 @@ describe("model gateway", () => {
     });
   });
 
+  it("retries a truncated reply without feeding the incomplete JSON back", async () => {
+    const { gateway, fetch } = setup();
+    fetch.mockResolvedValueOnce(chat('{"answer":"cut', "length")).mockResolvedValueOnce(chat('{"answer":"ok"}'));
+
+    await expect(gateway.completeJson({ ...request, maxTokens: 200 })).resolves.toEqual({ answer: "ok" });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(sent(fetch, 1).body.max_completion_tokens).toBe(300);
+    expect(sent(fetch, 1).body.messages[0].content).toContain("长度上限被截断");
+    expect(JSON.parse(sent(fetch, 1).body.messages[2].content)).toMatchObject({
+      previous_output: null,
+      validation_issues: [expect.stringContaining("输出上限")],
+    });
+  });
+
   it("retries fenced JSON as untrusted data and counts both attempts", async () => {
     const { gateway, fetch, telemetry } = setup();
     const invalid = '```json\n{"answer":"do not validate"}\n```';

@@ -289,6 +289,7 @@ describe("query planning", () => {
     expect(fresh).toHaveLength(4);
     expect(new Set(fresh.map(({ intent_type }) => intent_type))).toEqual(new Set(["TUTORIAL", "BLOG", "CASE_STUDY"]));
     expect(fresh[0].query_text).toContain("implementation guide");
+    expect(fresh.every(({ query_text }) => query_text.includes("RRF"))).toBe(true);
     expect(fresh.every(({ query_text }) => query_text.includes("-培训 -训练营 -零基础 -加微"))).toBe(true);
 
     const executedAt = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString();
@@ -349,5 +350,24 @@ describe("query planning", () => {
       const queries = [{ ...queryPlan.queries[0], query_text }, ...queryPlan.queries.slice(1)];
       await expect(planQueries(input, fakeModel(() => ({ queries })))).rejects.toThrow("可执行子角度");
     }
+  }));
+
+  it("appends a deliverable hint when the planned query omits every mechanism term", withDatabase(async (repo) => {
+    const topic = repo.createTopicWithNodes({ name: "小红书起号与推广", domain_type: "HIGH_NOISE_OPS" }, [{
+      code: "L3-01", stage: "L3", title: "封面标题变体",
+      deliverable: "列出封面点击率对照",
+      search_hints: ["小红书 封面 点击率"],
+    }]);
+    const [node] = repo.listNodes(topic.id);
+    const plan = await planQueries({ topic, node, frontiers: [], incremental: false }, fakeModel(() => ({
+      queries: [
+        { intent_type: "TUTORIAL", query_text: "后台数据导出步骤" },
+        { intent_type: "BLOG", query_text: "流量来源拆解" },
+        { intent_type: "CASE_STUDY", query_text: "封面点击率对照复盘" },
+        { intent_type: "CASE_STUDY", query_text: "标题排版前后对比" },
+      ],
+    })));
+    expect(plan[0].query_text).toContain("封面");
+    expect(plan[2].query_text).toContain("封面点击率对照复盘");
   }));
 });

@@ -14,4 +14,4 @@ export const judgePrompt = `你是知识增量裁判。评估 document 对当前
 - timeliness：关注方法、工具版本或平台规则今天是否可用。正文没有日期时依据可用证据给分，不编造日期。程序会按公开发布日期另外计算衰减。
 - anti_ad：独立、有局限或对照的内容高分。只有卖课、引流和未经证实的收益承诺时给低分。有真实步骤与可核验数据的复盘，即使夹带工具提及，也不要因“非自然流量”或“非完整交付”单独压到及格线以下。
 
-只返回总长不超过 200 Token 的 JSON 对象，形如 {"item_type":"TUTORIAL","knowledge_delta":"具体增量","limitation":null,"scores":{"specificity":0,"novelty":0,"timeliness":0,"anti_ad":0},"reject_reason":null}。各文字字段各用一句短话。knowledge_delta 指出对交付物的实际增量，避免添加推算数字。limitation 写最关键的证据缺项或应用边界，无明确局限填 null。reject_reason 仅在材料对交付物基本无用、或相对 known_claims 无明显增量时填写；不得以“未独立完成全部交付物”“不是严格 A/B”“属于付费广告方法”“缺显著性检验”单独作为拒因。不要计算总分或添加额外字段。`;
+只返回总长不超过 200 Token 的 JSON 对象，形如 {"item_type":"TUTORIAL","knowledge_delta":"具体增量","limitation":null,"scores":{"specificity":0,"novelty":0,"timeliness":0,"anti_ad":0},"reject_reason":null}。各文字字段各用一句短话。knowledge_delta 指出对交付物的实际增量，避免添加推算数字。limitation 写最关键的证据缺项或应用边界，无明确局限填 null。reject_reason 仅在材料对交付物基本无用、或相对 known_claims 无明显增量时填写；不得以“未独立完成全部交付物”“不是严格 A/B”“属于付费广告方法”“缺显著性检验”单独作为拒因。正文摘录里的省略标记不是拒因；缺样本表、置信区间或未覆盖交付物的其余项目时写入 limitation。不要计算总分或添加额外字段。`;

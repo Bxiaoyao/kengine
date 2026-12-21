@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { domainToASCII } from "node:url";
 import { minimumBodyLength } from "../search/body.js";
 import { formatSourceQuotaReason, hostWithoutWww } from "../source-quota.js";
+import { deliverableMismatchReason, type AlignmentFocus } from "./alignment.js";
 import type { OfficialSource } from "./official-sources.js";
 
 const trackingParameters = new Set([
@@ -140,26 +141,29 @@ export function enforceDomainCap<T>(
  */
 export function selectCandidatesForFetch<T>(
   items: readonly T[],
-  getMeta: (item: T) => { url: string; title: string },
+    getMeta: (item: T) => { url: string; title: string; contextText?: string },
   options: {
     limit: number;
     blacklist: ReadonlySet<string>;
     maxPerDomain: number;
     officialSource?: OfficialSource;
+    alignment?: AlignmentFocus;
     preferCandidate?: (candidate: T, previous: T) => boolean;
   },
 ): {
   selected: T[];
   rejected: Array<{ item: T; reason: string }>;
   skippedBlacklist: number;
+  skippedAlignment: number;
   skippedDomainCap: number;
 } {
   const limit = Number.isFinite(options.limit) ? Math.max(1, Math.floor(options.limit)) : 20;
   const { officialSource } = options;
   const eligible = new Map<string, { item: T; officialRank: number | undefined; localeRank: number }>();
   const prefetchRejected = new Map<string, { item: T; reason: string }>();
+  const alignmentRejected = new Map<string, { item: T; reason: string }>();
   for (const item of items) {
-    const { url, title } = getMeta(item);
+    const { url, title, contextText } = getMeta(item);
     let canonicalUrl = normalizeUrl(url);
     const officialUrl = officialSource ? new URL(canonicalUrl) : undefined;
     const officialRank = officialUrl && officialSource?.rank(officialUrl);
@@ -171,13 +175,18 @@ export function selectCandidatesForFetch<T>(
       canonicalUrl = officialUrl.href;
     }
     const reason = prefetchRejectReason(url, title, options.blacklist);
-    if (reason) {
-      if (!eligible.has(canonicalUrl) && !prefetchRejected.has(canonicalUrl)) {
-        prefetchRejected.set(canonicalUrl, { item, reason });
+    const misaligned = !reason && options.alignment
+      ? deliverableMismatchReason(title, url, options.alignment, contextText)
+      : null;
+    if (reason || misaligned) {
+      const bucket = reason ? prefetchRejected : alignmentRejected;
+      if (!eligible.has(canonicalUrl) && !prefetchRejected.has(canonicalUrl) && !alignmentRejected.has(canonicalUrl)) {
+        bucket.set(canonicalUrl, { item, reason: reason ?? misaligned! });
       }
       continue;
     }
     prefetchRejected.delete(canonicalUrl);
+    alignmentRejected.delete(canonicalUrl);
     const previous = eligible.get(canonicalUrl);
     if (!previous || options.preferCandidate?.(item, previous.item)
       || (localeRank < previous.localeRank && !options.preferCandidate?.(previous.item, item))) {
@@ -205,8 +214,13 @@ export function selectCandidatesForFetch<T>(
   );
   return {
     selected: accepted.slice(0, limit).map(({ item }) => item),
-    rejected: [...prefetchRejected.values(), ...rejected.map(({ item, reason }) => ({ item: item.item, reason }))],
+    rejected: [
+      ...prefetchRejected.values(),
+      ...alignmentRejected.values(),
+      ...rejected.map(({ item, reason }) => ({ item: item.item, reason })),
+    ],
     skippedBlacklist: prefetchRejected.size,
+    skippedAlignment: alignmentRejected.size,
     skippedDomainCap: rejected.length,
   };
 }

@@ -7,12 +7,14 @@ import {
   JinaCircuitBreaker,
   acquireDocument,
 } from "../src/search/index.js";
+import { alignmentFocus, deliverableMismatchReason } from "../src/pipeline/alignment.js";
 import {
   enforceDomainCap,
   mergeDomainBlacklist,
   prefetchRejectReason,
   selectCandidatesForFetch,
 } from "../src/pipeline/filter.js";
+import { githubSearchQuery } from "../src/search/adapters.js";
 import { officialSourceForNode } from "../src/pipeline/official-sources.js";
 import { withBochaSiteExcludes } from "../src/search/index.js";
 import { Telemetry } from "../src/telemetry.js";
@@ -221,5 +223,62 @@ describe("Jina circuit breaker and failed request billing", () => {
     expect(results.filter((result) => !result.ok && result.reason.includes("Jina Reader 已熔断跳过"))).toHaveLength(4);
     expect(readerFinishes).toHaveLength(2);
     expect(telemetry.totals(6, 0).api_calls?.filter(({ kind }) => kind === "reader")).toHaveLength(2);
+  });
+});
+
+describe("deliverable alignment", () => {
+  const xhsNode = {
+    title: "用固定对照实验测试封面与标题变体",
+    deliverable: "一份A/B对照表：同一选题下至少2篇笔记（或同一篇的2版封面/标题），列出曝光、封面点击率、互动数据，得出哪种变体更优及依据。",
+    search_hints: ["小红书 封面 点击率 测试", "小红书 标题 关键词 排版", "小红书 笔记 选题 对比 数据"],
+  };
+  const agentNode = {
+    title: "做单变量对照实验并产出基准对照表",
+    deliverable: "提交对照表：固定同一评测集，只改变一个变量（模型、提示词、工具描述、步数上限之一），每组至少 3 次运行，列出指标的均值/波动、失败类别变化与结论，并附可复现脚本。",
+    search_hints: ["single variable ablation agent evaluation", "agent A/B test fixed benchmark reproducibility", "LLM agent 对照实验 消融", "run agent evaluation multiple times variance"],
+  };
+
+  it("keeps on-node titles and drops other platforms or unrelated headlines before fetch", () => {
+    const xhs = alignmentFocus({ name: "小红书起号与推广", domain_type: "HIGH_NOISE_OPS" }, xhsNode);
+    expect(deliverableMismatchReason("小红书封面点击率对照复盘", "https://example.org/xhs", xhs)).toBeNull();
+    expect(deliverableMismatchReason("主图点击率从0.5%到3%!亚马逊卖家必学", "https://example.org/amazon", xhs))
+      .toContain("其他平台");
+    expect(deliverableMismatchReason("小红书数据复盘总结技巧", "https://example.org/recap", xhs, "只讲后台指标口径和日常记录"))
+      .toContain("交付物关键词");
+    expect(deliverableMismatchReason("内容质量欠佳实施细则", "https://school.xiaohongshu.com/rule/detail/10133", xhs))
+      .toBeNull();
+
+    const agent = alignmentFocus({ name: "AI Agent 开发", domain_type: "OPEN_TECH" }, agentNode);
+    expect(deliverableMismatchReason("LLM agent evaluation reproducibility case study", "https://example.org/eval", agent))
+      .toBeNull();
+    expect(deliverableMismatchReason("Medium", "https://medium.com/p/1", agent)).toContain("交付物关键词");
+  });
+
+  it("lets aligned titles fill the fetch limit after off-node results are removed", () => {
+    const focus = alignmentFocus({ name: "小红书起号与推广", domain_type: "HIGH_NOISE_OPS" }, xhsNode);
+    const pool = [
+      { url: "https://spam.example/amazon", title: "亚马逊主图点击率优化" },
+      { url: "https://ok.example/cover", title: "小红书封面点击率 A/B 对照" },
+      { url: "https://ok.example/title", title: "小红书标题关键词排版实验" },
+    ];
+    const { selected, skippedAlignment } = selectCandidatesForFetch(pool, (item) => item, {
+      limit: 2, blacklist: new Set(), maxPerDomain: 2, alignment: focus,
+    });
+    expect(skippedAlignment).toBe(1);
+    expect(selected.map(({ url }) => url)).toEqual([
+      "https://ok.example/cover",
+      "https://ok.example/title",
+    ]);
+  });
+
+  it("strips Chinese web exclusions from GitHub repository queries", () => {
+    expect(githubSearchQuery("LLM agent evaluation -培训 -训练营 -零基础 -加微"))
+      .toBe("LLM agent evaluation");
+    expect(githubSearchQuery(
+      "open source agent benchmark case study failure classification Wilson interval results -培训 -训练营",
+    )).toBe("agent benchmark failure");
+    expect(githubSearchQuery(
+      "agent 评估基准 开源 reference implementation agent evaluation reproducibility benchmark -培训",
+    )).toBe("agent benchmark evaluation");
   });
 });

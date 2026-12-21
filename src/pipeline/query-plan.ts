@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { CurriculumNode, SearchFrontier, Topic } from "../db/index.js";
 import type { ModelGateway } from "../models/index.js";
+import { alignmentFocus } from "./alignment.js";
 import { queryPlanPrompt } from "../prompts/query-plan.js";
 import { queryPlanSchema, type DomainType, type ItemType, type QueryPlan } from "../schemas/index.js";
 
@@ -58,8 +59,12 @@ function queryText(query: SearchQuery, topic: Topic, node: CurriculumNode): stri
   const advancedTerms = /(?:复盘|压测|数据|避坑|对照|对比|案例|实战|操作|参数|实测|benchmarks?|latency|tradeoffs?|implementations?|failures?|case stud(?:y|ies)|steps?|reproducib\w*)/iu;
   const alternative = practicalTerms[topic.domain_type][query.intent_type];
   const practical = advancedTerms.test(normalizedAngle(withoutDates)) ? withoutDates : `${withoutDates} ${alternative}`;
-  const terms = new Set(practical.split(/\s+/u));
-  return [practical, ...exclusions.filter((term) => !terms.has(term))].join(" ");
+  const focus = alignmentFocus(topic, node);
+  const anchored = focus.mechanismTerms.some((term) => normalized(practical).includes(normalized(term)))
+    ? practical
+    : `${practical} ${node.search_hints[0] ?? focus.mechanismTerms[0] ?? ""}`.trim();
+  const terms = new Set(anchored.split(/\s+/u));
+  return [anchored, ...exclusions.filter((term) => !terms.has(term))].join(" ");
 }
 
 function lastExecutionDate(frontiers: readonly SearchFrontier[]): string | undefined {

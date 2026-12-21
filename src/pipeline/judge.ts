@@ -39,6 +39,12 @@ function purityOnlyReject(reason: string | null | undefined): boolean {
     && !/(卖课|加微|引流|无关|跑题|无数据|无步骤|无法核验)/u.test(reason);
 }
 
+/** A close score held back only because one article did not finish the whole deliverable. */
+function incompleteDeliverableNote(reason: string | null | undefined): boolean {
+  if (!reason || /(卖课|加微|引流|无关|跑题|水文|无步骤|无法核验|无法开始)/u.test(reason)) return false;
+  return /正文被?截断|正文被?省略|关键段落被省略|未独立完成全部交付|整张交付|全部交付物|样本明细|固定样本|置信区间|失败(?:模式)?分类|需(?:读者)?自行/u.test(reason);
+}
+
 export async function judgeDocument(
   document: RawDocumentAttempt,
   context: { topic: Topic; node: CurriculumNode; knownClaims: readonly string[] },
@@ -63,7 +69,7 @@ export async function judgeDocument(
       document: {
         title: document.title,
         published_at: document.published_at,
-        markdown: truncateForModel(document.raw_markdown, 6_000),
+        markdown: truncateForModel(document.raw_markdown, 8_000),
       },
     },
   });
@@ -90,6 +96,20 @@ export async function judgeDocument(
     }
   }
   let total = weightedScore({ specificity, novelty, timeliness, anti_ad });
+  // A 6.5–6.99 article that already adds a method should not fail just because it omits the rest of the deliverable table.
+  if (
+    total >= 6.5
+    && total < l3TotalThreshold
+    && novelty >= 7
+    && specificity >= 6
+    && anti_ad >= 7
+    && incompleteDeliverableNote(modelReject ?? limitation)
+  ) {
+    specificity = Math.max(specificity, 7);
+    limitation = limitation ?? modelReject;
+    modelReject = null;
+    total = weightedScore({ specificity, novelty, timeliness, anti_ad });
+  }
   // Flash judges often park partial-but-usable materials at 6.8–6.99; lift novelty when other gates already clear.
   if (
     total >= 6.8

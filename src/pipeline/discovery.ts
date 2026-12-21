@@ -4,6 +4,7 @@ import { adaptersForQuery, type SearchAdapter } from "../search/index.js";
 import { minimumBodyLength } from "../search/body.js";
 import { errorMessage } from "./collection.js";
 import { mapConcurrent } from "./concurrency.js";
+import { alignmentFocus } from "./alignment.js";
 import { normalizeUrl, selectCandidatesForFetch } from "./filter.js";
 import { classifyXiaohongshuOfficialPage, isXiaohongshuOperations, officialSourceForNode, xiaohongshuHelpDomains } from "./official-sources.js";
 import { hashQuery, planQueries, type SearchQuery } from "./query-plan.js";
@@ -172,12 +173,17 @@ export async function discoverCandidates(
     }
   }
 
-  const { selected, rejected, skippedBlacklist, skippedDomainCap } = selectCandidatesForFetch(
+  const { selected, rejected, skippedBlacklist, skippedAlignment, skippedDomainCap } = selectCandidatesForFetch(
     pool,
-    (hit) => ({ url: hit.candidate.url, title: hit.candidate.title }),
+    (hit) => ({
+      url: hit.candidate.url,
+      title: hit.candidate.title,
+      contextText: [hit.candidate.snippet, hit.candidate.raw_content?.slice(0, 240)].filter(Boolean).join(" "),
+    }),
     {
       limit: options.limit, blacklist, maxPerDomain: maxResultsPerDomain,
       officialSource: officialSourceForNode(topic, node),
+      alignment: alignmentFocus(topic, node),
       preferCandidate: (hit, previous) => hasCandidateBody(hit) && !hasCandidateBody(previous),
     },
   );
@@ -193,7 +199,8 @@ export async function discoverCandidates(
     });
   }
   if (rejected.length) {
-    const message = `抓取前过滤 · 黑名单/硬广 ${skippedBlacklist} 条，来源配额跳过 ${skippedDomainCap} 条；保留 ${selected.length}/${options.limit} 个抓取名额`;
+    const alignmentNote = skippedAlignment ? `，与交付物不对齐 ${skippedAlignment} 条` : "";
+    const message = `抓取前过滤 · 黑名单/硬广 ${skippedBlacklist} 条${alignmentNote}，来源配额跳过 ${skippedDomainCap} 条；保留 ${selected.length}/${options.limit} 个抓取名额`;
     log(message);
     telemetry.notice(message);
   }

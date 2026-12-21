@@ -33,7 +33,7 @@ function example(id: string, title: string, paragraph: string): Article {
 }
 
 const tutorial = example("tutorial", "封面对照操作", tutorialAction + "。按流量入口分组，先留存原封面和对照版，再核对曝光分母、笔记主题与观察窗口。用表格记录切换日期、标题版本、异常说明和当时的截图。");
-const blog = example("blog", "流量入口观察", blogThesis + "。推荐场景受读者兴趣、画面情绪和浏览节奏影响。主动搜索对应明确的问题和任务。融合报表会隐藏不同入口的表现方向，可先按动机整理留言。");
+const blog = example("blog", "流量入口观察", blogThesis + "。对照封面在推荐和搜索入口的表现：推荐场景受读者兴趣、画面情绪和浏览节奏影响。主动搜索对应明确的问题和任务。融合报表会隐藏不同入口的表现方向，可先按动机整理留言。");
 const study: Article = {
   id: "case", title: "美护创意优选案例", url: publishedCase,
   body: [
@@ -44,9 +44,9 @@ const study: Article = {
   ].join("\n"),
 };
 const ad = example("ad", "零基础训练营报名", "报名训练营，扫码领资料，加微领资料，回复666领取资料，限时优惠，名额有限。欢迎通过加群了解操作步骤和课程安排。");
-const old = example("old", "复用已知口径", fixedClaim + "归档异常样本，检查筛选条件、数据版本、字段缺失和双重计数。按日期保存筛选记录，结论需对应观察单元与抽样批次。");
-const rewrite = example("rewrite", "入口观察重述", "把主动检索的访客与刷流内容的人群拆开评判。行为目的影响呈现方式，混总指标不容易定位两种路径的收益差异。分人群解释观察现象比泛讲平台技巧更有参考价值。");
-const interrupted = example("interrupted", "投放归档故障样本", "使用留档模板记录结算周期、创作者订单、预算节奏和媒体排期。把折扣活动、退货周期与用户客服排量写进项目复盘，便于日后检查运行条件。");
+const old = example("old", "复用已知口径", fixedClaim + "归档封面对照的异常样本，检查筛选条件、数据版本、字段缺失和双重计数。按日期保存筛选记录，结论需对应观察单元与抽样批次。");
+const rewrite = example("rewrite", "入口观察重述", "把主动检索的访客与刷流内容的人群拆开评判，并分开看封面在两个入口的表现。行为目的影响呈现方式，混总指标不容易定位两种路径的收益差异。分人群解释观察现象比泛讲平台技巧更有参考价值。");
+const interrupted = example("interrupted", "投放归档故障样本", "使用留档模板记录封面对照的结算周期、创作者订单、预算节奏和媒体排期。把折扣活动、退货周期与用户客服排量写进项目复盘，便于日后检查运行条件。");
 
 const curriculum = {
   nodes: ["L1", "L2", "L3", "L4"].flatMap((stage) => [1, 2].map((index) => ({

@@ -9,6 +9,7 @@ import { applyCurriculum, initializeCurriculum } from "./pipeline/curriculum.js"
 import { executeRun, runDiscovery, type EngineContext, type Target } from "./pipeline/engine.js";
 import { applyFeedback } from "./pipeline/feedback.js";
 import { domainRejectReason, normalizeUrl } from "./pipeline/filter.js";
+import { selectDailyNode } from "./pipeline/daily.js";
 import { usesStarterSources } from "./pipeline/discovery.js";
 import { assertCommandConfig } from "./pipeline/preflight.js";
 import { routeClip } from "./pipeline/routing.js";
@@ -194,6 +195,38 @@ program.command("run")
       });
       const run = await runDiscovery({ topic, node }, context, adapters, {
         limit: options.limit, incremental: options.incremental ?? false,
+      });
+      await exportRun(run, { topic, node }, context);
+    }, config);
+  });
+
+program.command("daily")
+  .description("按路线进度扫描今天的节点，并写出精选报告")
+  .requiredOption("--topic <name>", "主题名称或 ID")
+  .option("--limit <number>", "本轮文档上限", parseLimit, 20)
+  .option("--skip-embedding", "跳过嵌入与 L2 语义去重")
+  .option("--adapters <names>", "覆盖默认搜索路由，逗号分隔，如 bocha,tavily", parseAdapters)
+  .action(async (options: {
+    topic: string; limit: number; skipEmbedding?: boolean; adapters?: string[];
+  }) => {
+    const config = loadConfig();
+    const skipEmbedding = options.skipEmbedding ?? false;
+    assertCommandConfig(config, "run", { skipEmbedding });
+    const existing = readCurriculumState(config.databasePath, options.topic);
+    if (existing) assertCommandConfig(config, "run", { skipEmbedding, domainType: existing.domainType });
+    await withDatabase(async (repo) => {
+      const topic = requireTopic(repo, options.topic);
+      const node = selectDailyNode(repo.listNodes(topic.id));
+      if (!node) throw new Error(`主题 ${topic.name} 没有未完成且前置已掌握的节点`);
+      console.log(`今日节点 ${node.code} · ${node.title}`);
+      const context = pipelineContext(repo, config, skipEmbedding);
+      const adapters = createSearchAdapters(config, context.telemetry, log, {
+        domainType: topic.domain_type,
+        allow: options.adapters,
+        includeSecondaryWeb: usesStarterSources(topic, node, repo),
+      });
+      const run = await runDiscovery({ topic, node }, context, adapters, {
+        limit: options.limit, incremental: true,
       });
       await exportRun(run, { topic, node }, context);
     }, config);
