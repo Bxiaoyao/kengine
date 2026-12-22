@@ -9,6 +9,7 @@ describe("configuration", () => {
     const config = parseConfig({ OPENAI_API_KEY: " " });
     expect(config.databasePath).toBe(resolve("data/kengine.sqlite"));
     expect(config.maxResultsPerDomain).toBe(2);
+    expect(config.allowedHosts).toEqual([]);
     expect(config.jina).toMatchObject({ enabled: true, timeoutMs: 5_000 });
     expect(config.models.planner).toEqual({
       baseURL: "https://api.openai.com/v1",
@@ -71,7 +72,13 @@ describe("configuration", () => {
     { LLM_JUDGE_INPUT_CNY_PER_1M_TOKENS: "-1" },
     { KENGINE_FETCH_TIMEOUT_MS: "0" },
     { LLM_BASE_URL_PLANNER: "file:///tmp/provider" },
+    { KENGINE_ALLOWED_HOSTS: "www.xiwu.site,bad host" },
   ])("reports invalid settings by name (%j)", (settings) => {
     expect(() => parseConfig(settings)).toThrow(Object.keys(settings)[0]);
+  });
+
+  it("parses extra workbench hosts for reverse-proxy deployment", () => {
+    expect(parseConfig({ KENGINE_ALLOWED_HOSTS: " www.xiwu.site, xiwu.site, www.xiwu.site " }).allowedHosts)
+      .toEqual(["www.xiwu.site", "xiwu.site"]);
   });
 });

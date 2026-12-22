@@ -88,6 +88,16 @@ function hostname(authority: string): string | undefined {
   }
 }
 
+function originHostname(origin: string): string | undefined {
+  try {
+    const parsed = new URL(origin);
+    if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) return undefined;
+    return parsed.hostname.toLowerCase().replace(/\.$/u, "");
+  } catch {
+    return undefined;
+  }
+}
+
 function apiPath(path: string): boolean {
   return /^\/api(?:\/|$)/iu.test(path);
 }
@@ -139,6 +149,10 @@ export function createApp(deps: ServerDependencies): Hono {
     const configured = hostname(deps.host.includes(":") && !deps.host.startsWith("[") ? `[${deps.host}]` : deps.host);
     if (configured) allowedHosts.add(configured);
   }
+  for (const extra of [...(deps.config.allowedHosts ?? []), ...(deps.allowedHosts ?? [])]) {
+    const configured = hostname(extra);
+    if (configured) allowedHosts.add(configured);
+  }
   const buildingTopics = new Set<string>();
   const previewingTopics = new Set<string>();
 
@@ -179,8 +193,11 @@ export function createApp(deps: ServerDependencies): Hono {
     if (apiPath(c.req.path)) {
       c.header("Cache-Control", "no-store");
       const origin = c.req.header("origin");
-      if (!readMethods.has(c.req.method) && origin !== undefined && origin !== url.origin) {
-        throw new ApiError(403, "仅允许工作台同源页面修改本地数据", "ORIGIN_FORBIDDEN");
+      if (!readMethods.has(c.req.method) && origin !== undefined) {
+        const originHost = originHostname(origin);
+        if (!originHost || !allowedHosts.has(originHost)) {
+          throw new ApiError(403, "仅允许工作台同源页面修改本地数据", "ORIGIN_FORBIDDEN");
+        }
       }
     }
     await next();

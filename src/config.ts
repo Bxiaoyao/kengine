@@ -19,6 +19,7 @@ const envSchema = z.object({
   KENGINE_DB_PATH: optionalText,
   KENGINE_OUTPUT_DIR: optionalText,
   KENGINE_DOMAIN_BLACKLIST_PATH: optionalText,
+  KENGINE_ALLOWED_HOSTS: optionalText,
   KENGINE_FETCH_TIMEOUT_MS: optionalTimeout,
   KENGINE_MODEL_TIMEOUT_MS: optionalTimeout,
 
@@ -81,10 +82,22 @@ export interface JinaProfile extends SearchServiceProfile {
   timeoutMs: number;
 }
 
+function allowedHosts(value?: string): string[] {
+  if (!value) return [];
+  const hosts = value.split(",").map((part) => part.trim().toLowerCase().replace(/\.$/u, "")).filter(Boolean);
+  for (const host of hosts) {
+    if (!/^(?=.{1,253}$)[a-z\d](?:[a-z\d.-]*[a-z\d])?$/u.test(host)) {
+      throw new Error(`环境变量配置无效\nKENGINE_ALLOWED_HOSTS 含无效主机名 ${host}`);
+    }
+  }
+  return [...new Set(hosts)];
+}
+
 export interface Config {
   databasePath: string;
   outputDir: string;
   domainBlacklistPath: string;
+  allowedHosts: string[];
   fetchTimeoutMs: number;
   modelTimeoutMs: number;
   maxResultsPerDomain: number;
@@ -126,6 +139,7 @@ export function parseConfig(env: NodeJS.ProcessEnv, directory = process.cwd()): 
     databasePath: databaseFile === ":memory:" ? databaseFile : resolve(directory, databaseFile),
     outputDir: resolve(directory, settings.KENGINE_OUTPUT_DIR ?? "output"),
     domainBlacklistPath: resolve(directory, settings.KENGINE_DOMAIN_BLACKLIST_PATH ?? "data/domain_blacklist.json"),
+    allowedHosts: allowedHosts(settings.KENGINE_ALLOWED_HOSTS),
     fetchTimeoutMs: settings.KENGINE_FETCH_TIMEOUT_MS ?? 12_000,
     modelTimeoutMs: settings.KENGINE_MODEL_TIMEOUT_MS ?? 35_000,
     maxResultsPerDomain: settings.MAX_RESULTS_PER_DOMAIN ?? 2,

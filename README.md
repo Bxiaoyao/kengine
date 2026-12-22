@@ -41,6 +41,8 @@ node dist/cli.js serve --no-open
 
 开发时在两个终端分别运行 `npm run dev:server` 和 `npm run dev:web`，然后访问 Vite 输出的地址。Vite 将 `/api` 请求代理到本地后端。如果后端改用其他端口，可在启动前端时设置 `KENGINE_DEV_API_ORIGIN`。雷达和剪藏以 POST 接收 JSON，通过 SSE 发送 `stage`、`result` 或 `error`。接口清单见 [Phase 2 规格](docs/PHASE2_SPEC.md#42-rest-与-sse-接口契约)。
 
+部署到 xiwu.site 时，在项目根目录执行 `./scripts/deploy.sh --install`。线上地址为 [https://www.xiwu.site/kengine/](https://www.xiwu.site/kengine/)，步骤见 [部署文档](docs/部署文档.md)。
+
 进入工作台后选定学习方向，按 L1–L4 查看每个节点的交付物、前置节点和资料。记下学习笔记并标记完成，刷新后可看到原有记录和更新后的进度。路线页可展开整条路线生成时使用的参考来源。在「管理主题」中可修改目标、置顶、归档和恢复，也可先查看路线调整对比，再应用预览。生成预览需要搜索和模型服务。
 
 「导入资料」接受公开链接或正文，提交后运行去重和提纯。从节点打开卡片精读，返回时会回到该节点。雷达审计可查看运行类型、节点、处理漏斗、逐篇拒因及调用费用。资料库保留主题下的全部文章，知识图谱支持拖动节点、高亮笔记和多源研读。

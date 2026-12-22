@@ -38,7 +38,7 @@ export async function startServer(config: Config, options: ServeOptions): Promis
   const host = listenHost(options.host);
   const database = openDatabase(config.databasePath);
   try {
-    const app = createApp({ repo: new Repository(database), config, host });
+    const app = createApp({ repo: new Repository(database), config, host, allowedHosts: config.allowedHosts });
     const server = serve({
       fetch: app.fetch, hostname: host, port: options.port, overrideGlobalObjects: false,
     }, ({ port }) => {

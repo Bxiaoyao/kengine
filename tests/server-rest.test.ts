@@ -388,6 +388,11 @@ describe("Phase 2 REST service", () => {
     expect(rating.status).toBe(200);
     expect(repo.getKnowledgeItem(item.id)?.user_rating).toBe("trash");
     expect(loadDomainBlacklist(config.domainBlacklistPath)).toEqual(new Set(["example.test"]));
+    const publicApp = createApp({ repo, config: { ...config, allowedHosts: ["www.xiwu.site"] }, webRoot });
+    expect((await publicApp.request("/api/topics", { headers: { host: "www.xiwu.site" } })).status).toBe(200);
+    expect((await publicApp.request("/api/blacklist", input("POST", { domain: "public.example" }, {
+      host: "www.xiwu.site", origin: "https://www.xiwu.site",
+    }))).status).toBe(200);
   }));
 
   it("invokes the existing search-anchored route planner when creating a topic", scenario(async ({ repo, directory }) => {

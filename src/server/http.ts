@@ -10,6 +10,7 @@ export interface ServerDependencies {
   fetch?: typeof fetch;
   webRoot?: string;
   host?: string;
+  allowedHosts?: readonly string[];
 }
 
 type ApiErrorStatus = 400 | 403 | 404 | 409 | 413 | 415 | 422 | 500 | 502 | 503;

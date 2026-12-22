@@ -9,3 +9,5 @@ output/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+*-deploy.tar.gz
+.runtime/

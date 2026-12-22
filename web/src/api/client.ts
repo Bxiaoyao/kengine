@@ -7,9 +7,10 @@ import type {
 
 const path = encodeURIComponent;
 type Rating = "useful" | "meh" | "trash";
+const apiBase = (import.meta.env.VITE_API_BASE ?? "/api").replace(/\/$/u, "") || "/api";
 
 async function response(url: string, method = "GET", data?: unknown, signal?: AbortSignal): Promise<Response> {
-  const result = await fetch("/api" + url, {
+  const result = await fetch(apiBase + url, {
     method, signal,
     ...(data === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }),
   });
