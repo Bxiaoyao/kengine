@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Kengine · 今日发现</title>
+<style>
+:root{--paper:#fbfbf8;--rail:#f2f3ee;--surface:#fff;--ink:#192c27;--body:#3c4b45;--soft:#69756e;--green:#175c47;--tint:#e7f0e9;--line:#e0e5dd;--orange:#af552a;--book:Georgia,"Songti SC","Noto Serif SC","STSong","SimSun",serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;--side:226px;--gap:clamp(28px,4vw,74px)}
+*{box-sizing:border-box}body{margin:0;font:14px/1.65 var(--sans);color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}button,input,textarea,select{font:inherit;color:inherit}button,a{touch-action:manipulation}button{cursor:pointer;border:0;background:none;text-align:left;padding:0;transition:background .14s,color .14s,border-color .14s}button:disabled{cursor:default;opacity:.52}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #c58346;outline-offset:3px}a{color:var(--green);text-underline-offset:4px}a:hover{color:#8b421e}h1,h2,h3,h4,p,blockquote{margin:0}h1,h2,h3,h4{line-height:1.38}h1{font-size:32px;font-family:var(--book);letter-spacing:-.02em}h2{font-size:20px}h3{font-size:16px}small,.small{font-size:12px}.muted,.meta{color:var(--soft)}.meta{font-size:13px}.green{color:var(--green)}.warm{color:var(--orange)}.bold{font-weight:650}.grow{flex:1;min-width:0}.nowrap{white-space:nowrap}.clip{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.text{line-height:1.85;color:var(--body);overflow-wrap:anywhere}.book{font-family:var(--book)}.row,.between,.btn,.link,.tag,.railLink,.iconbtn,.choice,.quick{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.stack{display:grid;gap:16px;min-width:0}.tight{gap:6px}.mt{margin-top:18px}.gap{gap:18px}.top{align-items:flex-start}.end{justify-content:flex-end}.i{width:18px;height:18px;flex:none;vertical-align:middle}.btn,.choice,.iconbtn{justify-content:center;border-radius:9px;font-size:13px;font-weight:550;line-height:1.4;min-height:38px;padding:9px 15px;border:1px solid #d9e0d8;color:var(--body);background:white;gap:7px}.btn:hover:not(:disabled),.choice:hover,.iconbtn:hover,.railLink:hover{background:#edf1eb;border-color:#baccc0}.btn.main,.choice[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}.btn.main:hover:not(:disabled){background:#104634;border-color:#104634}.btn.light{background:var(--tint);color:var(--green);border-color:transparent}.btn.danger{color:#a64127}.btn.sm{min-height:32px;font-size:12px;padding:6px 11px}.link{display:inline-flex;color:var(--green);font-size:13px;font-weight:550;gap:5px;padding:4px 0}.link:hover{text-decoration:underline;text-underline-offset:4px}.iconbtn{padding:6px;background:transparent;border-color:transparent;min-width:34px;min-height:34px}.btn .i,.link .i{width:16px;height:16px}.tag{display:inline-flex;padding:3px 9px;line-height:1.55;border-radius:6px;background:var(--tint);color:var(--green);font-size:12px;font-weight:550;gap:4px}.tag.orange{background:#faf0e2;color:#955022}.tag.gray{background:#eff1ed;color:#526259}.field{display:grid;gap:6px;font-size:13px;font-weight:550}.input,textarea,select,input[type=search]{background:white;border:1px solid #d5ddd5;border-radius:9px;width:100%;padding:11px 12px;font-weight:400;min-width:0}textarea{resize:vertical;line-height:1.65;min-height:88px}input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--green)}input[type=checkbox]{width:16px;height:16px;flex:none;margin:0}summary{cursor:pointer}hr{border:0;border-top:1px solid var(--line);margin:0}::selection{background:#e9d894;color:#14281e}
+#rail{background:var(--rail);position:fixed;inset:0 auto 0 0;width:var(--side);border-right:1px solid var(--line);padding:0 17px 18px;display:flex;flex-direction:column;overflow:auto;z-index:8}.brand{height:82px;flex:none;padding:0 12px;font:600 29px/1 Georgia,serif;letter-spacing:-1.55px;gap:10px}.brand svg{width:32px;height:35px}.railNav{display:grid;gap:5px;margin-top:19px}.railLink{font-size:14px;color:#46554e;padding:11px 14px;border-radius:9px;gap:13px;min-height:46px;width:100%}.railLink .i{width:19px;height:19px}.railLink.active{background:#dfeae1;color:#104f3c;font-weight:650}.railLink.active .i{stroke-width:2}.railLink em{font-style:normal;font-size:12px;line-height:19px;min-width:20px;text-align:center;background:#fffcf4;border:1px solid #e3e5da;border-radius:6px;margin-left:auto}.railTopic{border-top:1px solid #dce2d9;margin:25px 4px 0;padding-top:18px}.railTopic .railLink{font-size:13px;padding:10px;min-height:41px}.railTitle{font-size:12px;color:var(--soft);padding-left:10px;margin-bottom:6px;letter-spacing:1px}.topicDot{width:9px;height:9px;display:inline-block;border-radius:3px;flex:none}.railFoot{margin-top:auto;padding-top:35px}.railFoot .railLink{font-size:13px;min-height:39px}.status{margin:13px 8px 0;padding:17px 4px 1px;border-top:1px solid #dce2d9;font-size:12px;color:var(--soft)}.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#6e9478;box-shadow:0 0 0 3px #dfe8dd;margin:0 4px}
+#frame{margin-left:var(--side)}#bar{border-bottom:1px solid var(--line);background:var(--paper)}.barIn,.mainIn{width:calc(100% - 2 * var(--gap));max-width:1180px;margin:0 auto}.barIn{height:72px}.barIn .row{gap:20px}.quick{padding:9px 12px;min-width:290px;width:38%;max-width:408px;color:var(--soft);border-radius:10px;background:#f0f2ed;font-size:13px}.quick:hover{background:#e9ede6}kbd{margin-left:auto;font:11px var(--sans);background:#fff9;padding:3px 6px;border:1px solid #dee2da;border-radius:5px;color:#65716b}.barIn .link{color:var(--body);font-weight:500;font-size:14px;gap:8px}.barIn .link .i{height:18px;width:18px}.mainIn{padding:30px 0 55px}.pageHead{margin:0 0 21px}.todayDate{color:var(--soft);font-size:13px;border-left:1px solid #d1d9cf;padding-left:15px;margin-left:6px;line-height:1.2}.pageHead>.link{color:var(--soft)}.mobile,#shade{display:none}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#0c3935;color:#fafff9;border-radius:19px;min-height:334px;display:flex;align-items:stretch}.hero canvas{position:absolute;width:100%;height:100%;inset:0;z-index:-1}.heroCopy{padding:35px 0 29px 4.2%;width:65%;max-width:740px;display:flex;flex-direction:column;align-items:flex-start;position:relative}.kicker{font-weight:500;color:#d6e2d9;letter-spacing:.02em;font-size:13px;gap:11px}.kicker>span:first-child{color:#f1cb8e;font-weight:600;gap:7px}.kicker .i{width:16px;height:16px}.kicker .sep{height:11px;width:1px;background:#b2caba66;margin:0 3px}.hero h2{font:700 clamp(29px,2.65vw,43px)/1.43 var(--book);margin:19px 0 25px;letter-spacing:.01em;color:#fffbee}.heroActions{gap:12px;margin-bottom:24px}.heroActions button{border-radius:10px;color:#fff;border:1px solid #b5d3c078;min-height:43px;padding:9px 21px;background:#fff1;font-size:14px;font-weight:550}.heroActions button:hover{background:#f7f2db;color:#133e32}.heroActions .explain{display:flex;align-items:center;gap:6px;background:transparent;border:0;font-size:13px;color:#f2e7cf;padding:8px}.heroActions .explain:hover{background:#fff2;color:white}.why{margin-top:auto;color:#c2d8ce;font-size:12px;font-weight:400}.why .i{width:15px;height:15px}.heroNav{position:absolute;bottom:22px;right:27px;gap:9px}.heroNav span{color:#c4d9d1;font-size:12px;letter-spacing:1px;margin-right:6px}.heroNav b{color:#fff}.heroNav button,.heroSave{border:1px solid #f6fff640;color:white;border-radius:50%;background:#0c353553}.heroNav button:hover,.heroSave:hover{background:#ffffff30;border-color:#fffe}.heroSave{position:absolute;right:27px;top:24px}.heroSave.on{color:#ffdd9b}
+.previewPair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:19px}.teaser{display:flex;align-items:center;text-align:left;gap:20px;border:1px solid var(--line);background:var(--surface);padding:15px 17px;border-radius:15px;min-width:0}.teaser:hover,.paper.hover:hover{border-color:#9cb9a7;background:#fefffc}.teaser svg.thumb{width:105px;min-width:90px;max-width:28%;height:auto;border-radius:10px}.teaser .textTitle{display:block;font:700 18px/1.5 var(--book);margin-top:8px}.teaser .meta{font-size:12px;gap:8px}.teaser>.i{color:#89948a}.sectionTitle{margin:30px 0 15px;font-size:20px;letter-spacing:-.2px}.homeBottom{display:grid;grid-template-columns:1.24fr 1fr;gap:20px}.homeBottom h2{font:700 21px/1.35 var(--book)}.paper{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:22px;min-width:0}.homeBottom .paper{min-height:146px;padding:20px 22px}.unitIcon{width:42px;height:42px;flex:none;background:#e6efe7;color:var(--green);display:grid;place-items:center;border-radius:12px}.unitIcon.orange{background:#fcf0df;color:var(--orange)}.unitIcon .i{height:22px;width:22px}.progress{height:6px;border-radius:6px;background:#edf0eb;overflow:hidden}.progress i{display:block;height:100%;border-radius:6px;background:#407f65}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,32%);align-items:start;gap:22px}.split>*{min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.notice{padding:16px 18px;border-radius:11px;background:#eff4ee;color:#284e3e;line-height:1.75;overflow-wrap:anywhere}.notice.amber{background:#faf3e8;color:#775234}.notice p{margin-top:4px}.reveal{margin-top:16px;padding:26px}.reveal .text{font-size:16px}.reveal h2{font:700 24px/1.5 var(--book)}.source{font-size:12px;display:inline-flex;gap:6px;align-items:center}.source .i{height:14px;width:14px}
+
+.tabs{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.tabs button{font-size:13px;color:var(--soft);font-weight:550;border-radius:8px;padding:7px 12px}.tabs button.sel,.tabs button:hover{background:var(--tint);color:var(--green)}.tabs button.sel{font-weight:650}.list{display:flex;flex-direction:column}.line{padding:15px 0;border-bottom:1px solid var(--line);min-width:0;overflow-wrap:anywhere}.line:last-child{border:0;padding-bottom:0}.line:first-child{padding-top:0}.pick{font-weight:600;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}.pick:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}.routeGrid{display:grid;grid-template-columns:minmax(228px,30%) minmax(0,1fr);gap:20px;align-items:start}.routeList{padding:19px 14px}.stage{margin:19px 9px 4px;color:var(--soft);font-size:12px;font-weight:600}.stage b{color:var(--green);letter-spacing:.04em;margin-right:8px}.node{width:100%;padding:11px 10px;border-radius:8px;font-size:13px;color:#4b5852}.node.active{background:var(--tint);color:var(--green);font-weight:600}.node:hover{background:#f2f5ef}.node .i{width:16px;height:16px}.node.active .i{stroke-width:2.5}.big{font:700 clamp(23px,2vw,32px)/1.5 var(--book);overflow-wrap:anywhere}.large{font-size:16px}.center{text-align:center}.spacer{height:4px}.shelfHead{border:1px solid #dce5d9;border-radius:17px;background:#f0f5ed;padding:26px;display:grid;grid-template-columns:1.5fr 1fr;gap:30px}.shelfHead blockquote{font:16px/1.95 var(--book);border-left:2px solid #8daa91;padding-left:16px}.quote{background:#f6f6f0;padding:14px 16px;border-radius:8px;font-size:14px;border-left:3px solid #d8bb74;overflow-wrap:anywhere}.reader{padding:clamp(20px,3vw,40px);min-width:0}.prose{font:18px/2.04 var(--book);color:#26312e;overflow-wrap:anywhere;white-space:pre-wrap}.prose h3{font:700 20px/1.5 var(--sans);margin:28px 0 12px}.prose p{margin-bottom:12px}.prose .marked,mark{background:#f6ecbd;color:inherit}.panel{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}.panel .tabs{gap:0;justify-content:space-between}.panel .tabs button{padding:7px 8px}.experiment{border:1px solid #dce6d9;border-radius:12px;background:#f6f8f3;padding:20px;margin:22px 0}.metric{font:600 32px Georgia,serif;color:var(--green)}.graph{height:410px;position:relative;overflow:hidden;background-color:#f9faf6;background-image:radial-gradient(#d2dbd1 1px,transparent 1px);background-size:16px 16px;border:1px solid var(--line);border-radius:12px}.graph svg{width:100%;height:100%;pointer-events:none}.point{position:absolute;transform:translate(-50%,-50%);border:1px solid #bccdc0;border-radius:9px;background:#fff;color:#395043;font-size:12px;text-align:center;font-weight:550;padding:10px 7px;width:28%;max-width:148px;touch-action:none;cursor:grab;user-select:none;overflow-wrap:anywhere;line-height:1.45}.point.done{background:#e7f2e6}.point.chosen{background:#205d48;color:#fff;border-color:#205d48}.point:active{cursor:grabbing}.point:focus-visible{outline-offset:1px}.barScore{height:7px;background:#e7eee6;border-radius:7px}.barScore i{background:var(--green);display:block;height:100%;border-radius:inherit}.dialogWrap{padding:24px;display:grid;gap:18px}.dialogWrap>.between:first-child{border-bottom:1px solid var(--line);padding-bottom:15px}.dialogWrap h2{font-family:var(--book);font-size:22px}dialog{width:min(520px,calc(100% - 28px));max-height:88dvh;padding:0;border:none;border-radius:18px;box-shadow:0 25px 70px #142d241f;color:var(--ink);background:white;overflow:auto}dialog.wide{width:min(710px,calc(100% - 28px))}dialog::backdrop{background:#0f262355;backdrop-filter:blur(3px)}body:has(dialog[open]){overflow:hidden}dialog .row h3{overflow-wrap:anywhere}#toast{position:fixed;z-index:15;bottom:30px;left:50%;transform:translateX(-50%);border-radius:12px;background:#183f32;color:white;padding:12px 19px;max-width:90%;width:max-content;box-shadow:0 6px 30px #0001;pointer-events:none}#toast:empty{display:none}.screen{animation:in .18s ease-out}@keyframes in{from{opacity:.45;transform:translateY(3px)}}.checkLine{display:flex;align-items:flex-start;gap:10px;cursor:pointer;overflow-wrap:anywhere}.checkLine input{margin-top:4px}.searchHits{max-height:45dvh;overflow:auto}.onlyMobile{display:none}.divider{width:1px;height:21px;background:var(--line)}.auditNum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.auditNum div{background:#f0f4ef;padding:11px;border-radius:10px;display:grid;gap:4px}.auditNum b{font:600 24px Georgia,serif}.auditNum small{color:var(--soft)}.wideText{overflow-wrap:anywhere;min-width:0}#bodypage .row.wrap>*{max-width:100%}
+@media(max-width:1200px){:root{--side:203px;--gap:32px}.hero{min-height:304px}.hero h2{font-size:32px}.teaser{gap:13px;padding:14px}.teaser .textTitle{font-size:17px}.homeBottom .paper{padding:17px}.brand{padding-left:6px}.panel{padding:16px}.split{gap:14px}.heroActions{gap:8px}.heroActions button{padding:10px 15px}}
+@media(max-width:1000px){:root{--side:0px;--gap:28px}.mobile{display:inline-flex}#rail{width:236px;display:none;box-shadow:12px 0 50px #1225}.openRail #rail{display:flex}.openRail #shade{display:block;position:fixed;inset:0;background:#16312855;z-index:7}.barIn .row{gap:14px}.barIn .quick{margin-right:auto;margin-left:8px}.barIn{height:64px}.mainIn{padding-top:24px}.heroCopy{width:68%}}
+@media(max-width:780px){:root{--gap:18px}.barIn .quick{min-width:0;flex:1;width:auto;max-width:none;gap:7px;margin-left:0}.barIn .quick kbd,.hideSmall,.barIn .divider{display:none}.barIn .row{gap:10px}.barIn .btn.main{padding:9px 11px}.pageHead{margin-bottom:14px}.todayDate{font-size:12px;padding-left:10px;margin-left:1px}.hero h2{font-size:clamp(24px,4vw,30px)}h1{font-size:27px}.previewPair{gap:12px}.teaser{gap:12px}.teaser svg.thumb{min-width:68px}.teaser>.i{display:none}.teaser .textTitle{font-size:16px}.split,.routeGrid,.shelfHead,.homeBottom{grid-template-columns:1fr}.homeBottom{gap:0}.sectionTitle{margin-top:22px}.panel{position:static;max-height:none}.routeList{display:grid;grid-template-columns:1fr 1fr;gap:2px}.routeList>div{grid-column:1/-1}.routeList .stage{margin-top:8px}.routeList .node{padding:9px;align-items:start}.routeList .node .i{margin-top:3px}.heroCopy{padding:28px 0 24px 27px}.heroNav{right:18px;bottom:18px}.hero{min-height:267px}.heroSave{right:18px;top:18px}.heroActions button{font-size:13px}.hero h2{margin:15px 0 19px}.heroActions{margin-bottom:18px}.shelfHead{gap:16px}.onlyMobile{display:block}.reader{padding:20px}.prose{font-size:17px}.two{gap:11px}}
+@media(max-width:620px){:root{--gap:16px}.desktop{display:none}.quick{font-size:12px;padding:9px 10px}.barIn{height:60px;gap:7px}.mainIn{padding-top:18px}.barIn .link .i{width:20px;height:20px}.barIn .btn.main .i{width:16px;height:16px}.barIn .row{gap:16px}.todayDate{font-size:11px}.pageHead h1{font-size:26px}.pageHead>.link{font-size:12px}.pageHead .row{gap:7px}.hero{min-height:0;border-radius:16px}.heroCopy{width:100%;padding:20px 18px 17px;min-height:402px}.kicker{font-size:12px;gap:8px}.hero h2{font-size:clamp(21px,6vw,28px);margin:165px 0 15px;line-height:1.48}.heroActions{margin-bottom:21px;gap:8px;flex-wrap:wrap}.heroActions button{padding:9px 13px;min-height:40px}.heroActions .explain{font-size:12px;padding:8px 4px}.heroSave{top:12px;right:12px;z-index:2}.heroNav{bottom:13px;right:17px;gap:7px}.heroNav button{min-height:32px;min-width:32px}.heroNav span{font-size:11px;margin-right:2px}.previewPair{grid-template-columns:1fr;gap:12px;margin-top:13px}.teaser{padding:11px;gap:14px}.teaser .textTitle{font-size:16px;margin-top:5px;line-height:1.38}.teaser svg.thumb{width:83px;min-width:67px}.teaser>.i{display:block;width:15px}.teaser .meta{font-size:11px}.paper,.reveal,.shelfHead{padding:16px;border-radius:12px}.row.wrap{gap:8px}.two{grid-template-columns:1fr}.sectionTitle{margin:22px 0 12px}.homeBottom .paper{min-height:0}.dialogWrap{padding:18px}.tabs button{font-size:12px;padding:7px 9px}.large{font-size:15px}.auditNum{grid-template-columns:1fr 1fr}.input,textarea,select,input[type=search]{font-size:16px}.routeGrid{gap:12px}.graph{height:435px}.point{font-size:11px}.prose{font-size:17px}.big{font-size:22px}.btn{padding:9px 12px}.pageHead{flex-wrap:wrap}.pageHead>.link{margin-left:auto}.routeList{gap:4px}.routeList .node{font-size:12px}.heroCopy .why{position:relative;z-index:1}}
+@media(max-width:370px){:root{--gap:12px}.heroCopy{padding-left:15px;padding-right:15px}.hero h2{font-size:20px}.heroActions button{padding:8px}.heroActions{gap:6px}.todayDate{font-size:10px}.barIn .row{gap:9px}.teaser>.i{display:none}.barIn .quick span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.barIn .btn.main{padding:9px}.unitIcon{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.readerProgress{height:3px;background:#dfe9df;position:sticky;top:0;z-index:4}.readerProgress i{height:100%;background:#397c62;display:block}
+@media(max-width:450px){.experiment{padding:12px;gap:12px}.experiment .row.gap{gap:8px;flex-wrap:wrap}.experiment .metric{font-size:23px}.experiment .row .i{width:14px}.reveal{gap:13px}.reveal .source{overflow-wrap:anywhere}.pageHead .btn{padding:8px 10px}.panel .tabs button{padding:9px 7px}}
+@media(max-width:1000px){.openRail{overflow:hidden}}
+@media(min-width:1001px){.railLink{font-size:15px}.railTopic .railLink{font-size:14px}.pageHead>.link,.meta,.todayDate{font-size:14px}.teaser .meta{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="shade" data-do="rail"></div>
+<aside id="rail" aria-label="工作台导航"></aside>
+<div id="frame"><header id="bar"></header><main id="bodypage" class="mainIn"></main></div>
+<dialog id="dlg" aria-labelledby="dialogTitle"></dialog><div id="toast" role="status"></div>
+<script>
+"use strict";
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const paths={
+ discover:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM16.8 7.2l-3 6.6-6.6 3 3-6.6 6.6-3Z",
+ route:"M5 21V4m0 0h12l4 4-4 4H5m0 2h9l4 3-4 3H5",
+ library:"M4 4v16M8 4v16M12 4v16M16 5l5 14",
+ review:"M3 12a9 9 0 1 0 2.6-6.4L3 8m0-5v5h5m4-1v5l3.2 2.1",
+ audit:"M20.8 7.5A10 10 0 1 1 16.5 3M17 10a5.5 5.5 0 1 1-3-3M12 12l9-9m-8 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0",
+ settings:"M3 6h4m4 0h10M3 12h11m4 0h3M3 18h6m4 0h8M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m7 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m-5 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
+ gear:"M9 4 10 2h4l1 2 2 .9 2-.6 2.1 3.6-1.7 2v4l1.7 2-2.1 3.6-2-.6-2 1-1 2.1h-4l-1-2.1-2-1-2 .6-2.1-3.6 1.7-2v-4l-1.7-2L5 4.3l2 .6Zm6.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0",
+ key:"M21 11a5 5 0 1 1-9-3L5 15H2v4h4v-2h2l5-5",
+ plus:"M12 5v14M5 12h14", x:"m6 6 12 12M6 18 18 6",menu:"M4 6h16M4 12h16M4 18h16",
+ search:"M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Zm-2 5.5 5 5",
+ arrow:"M4 12h16m-7-7 7 7-7 7",right:"m9 6 6 6-6 6",left:"m15 6-6 6 6 6",back:"M20 12H4m7-7-7 7 7 7",external:"M7 17 18 6M8 6h10v10",
+ book:"M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15",spark:"M10 3Q9 11 2 12q7 1 8 9 1-8 8-9-7-1-8-9Zm9-1v6m-3-3h6",
+ info:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zm-10-1v5m0-9v.1",bookmark:"M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z",
+ check:"m5 12 5 5L20 6",done:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7.5 12l3 3 6-6",dot:"M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
+ lock:"M6 10h12a1 1 0 0 1 1 1v9H5v-9a1 1 0 0 1 1-1ZM8 10V7a4 4 0 0 1 8 0v3m-4 4v2",
+ edit:"M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1Zm10-10 4 4",
+ clock:"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2",
+ upload:"M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6",
+ layers:"M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5",
+ file:"M6 2h8l5 5v15H5V2Zm8 0v6h5M9 12h6m-6 4h6",
+ folder:"M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z",
+ pin:"M8 3h8v3l-1 1v4l4 4H5l4-4V7L8 6Zm4 12v7"
+};
+function ic(id,fill=false){return id?`<svg class="i" width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`:""}
+const bt=(a,t,c="btn",i="")=>`<button type="button" data-do="${a}" class="${c}">${ic(i)}${t}</button>`;
+const sym=(a,t,i,c="")=>`<button type="button" class="iconbtn ${c}" data-do="${a}" title="${esc(t)}" aria-label="${esc(t)}">${ic(i,c.includes(' on'))}</button>`;
+const badge=(t,k="")=>`<span class="tag ${k}">${esc(t)}</span>`;
+const link=(a,t,i="")=>bt(a,t,"link",i);
+const tabbar=(name,values,active)=>`<div class="tabs">${values.map((x,i)=>`<button type="button" data-do="${name}:${i}" aria-pressed="${i===active}" class="${i===active?'sel':''}">${x}</button>`).join("")}</div>`;
+const exterior=(txt,url)=>/^https?:\/\//i.test(url)?`<a target="_blank" rel="noopener noreferrer" class="source" href="${esc(url)}">${esc(txt)} ${ic("external")}</a>`:`<span class="meta">${esc(txt)}</span>`;
+const opts=(arr,sel)=>arr.map((t,i)=>`<option value="${i}" ${i===sel?'selected':''}>${esc(t)}</option>`).join("");
+const fmtDay=()=>new Intl.DateTimeFormat("zh-CN",{month:"long",day:"numeric",weekday:"long"}).format(new Date()).replace("星期"," · 星期");
+const pct=n=>`<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}" aria-label="路线进度"><i style="width:${n}%"></i></div>`;
+const logo=`<svg viewBox="0 0 38 40" aria-hidden="true"><path fill="#155844" d="M2 8 14 2v32L2 28zm15 8L35 3v11L18 24Z"/><path fill="#64967f" d="m17 19 19 11-10 6-9-6Z"/><path fill="#c37d40" d="m17 3 6 3-6 5Z"/></svg>`;
+const areas=["今日发现","学习路线","资料库","复盘","沉浸精读"],areaIcons=["discover","route","library","review"];
+const stages=["认知破冰","最小闭环","变量调优","体系复利"];
+const colors=["#3c8668","#ce8c50","#6b88ac","#a586a5"];
+const sampleTopics=[
+ ["数据思维","能独立判断一组数据是否支持结论。",["识别统计口径","读懂比例与分母","分组与加权平均","建立可比的基线","控制混杂因素","寻找证据缺口","设计对照实验","完成分析简报"],"开放技术"],
+ ["AI Agent 开发","搭建一个能用原文回答问题的助手。",["界定助手任务","准备可核验语料","追踪证据位置","搭建最小评测","对比上下文顺序","记录错误类型","建立回归测试","交付评测报告"],"开放技术"],
+ ["内容运营","用数据对比内容渠道并制定下一轮计划。",["明确目标读者","定义有效阅读","分析流量渠道","拆解转化漏斗","控制测试变量","比较复盘结果","整理实验台账","制定内容计划"],"高噪运营"]
+];
+const newTopic=(name,goal,steps,kind)=>({name,goal,steps,kind,done:[],logs:[],arch:false,pin:false,custom:{}});
+const baseTopics=sampleTopics.map(x=>newTopic(...x));baseTopics[0].done=[0,1];baseTopics[1].done=[0,1];baseTopics[2].done=[0];
+const baseArticles=[{"title":"当每个渠道都进步，总点击率却下降了","topic":0,"type":"实战案例","delta":"把总体点击率的变化拆成渠道表现和流量构成两部分。","intro":"两个渠道的点击率都提高了两个百分点，同样的一千次曝光却少了四十四次点击。问题出在哪儿？","sections":[["先数一遍点击","在这组演示数据里，第一次发布得到 1,000 次曝光。搜索贡献了 900 次曝光，点击率为 10%，带来 90 次点击。推荐贡献了 100 次曝光，点击率为 2%，带来 2 次点击。两个渠道合计 92 次点击，总点击率为 9.2%。"],["谁占了更大的份额","第二次发布时，搜索只分到 100 次曝光，点击率升至 12%，带来 12 次点击。推荐分到 900 次曝光，点击率升至 4%，带来 36 次点击。合计只有 48 次点击。点击率较低的推荐渠道占了九成曝光，总点击率因此降至 4.8%。"],["换回第一次的流量结构","假如沿用第一次的曝光分配，第二次的搜索会带来 108 次点击，推荐会带来 4 次，合计 112 次。把各组的表现放在同样的权重下，整体提高到了 11.2%。这种分组趋势与总体趋势相反的现象，是辛普森悖论的一种表现。这个例子能解释数字为何反向，却无法单独证明改版导致了变化。"]],"claim":"比较总点击率之前，先看各渠道的曝光占比有没有变化。","task":"把第二次的搜索和推荐曝光各改为 500 次，算出总点击率，再解释它为什么会变。","quiz":["第二次发布实际收到了多少次点击？","48 次","112 次","12 次搜索点击加 36 次推荐点击，实际是 48 次。112 次是假设曝光构成不变时的推算。"],"source":"斯坦福哲学百科 · 辛普森悖论","url":"https://plato.stanford.edu/entries/paradox-simpson/"},{"title":"同一组数据，怎样做公平的版本对比","topic":0,"type":"进阶教程","delta":"用一套共同的样本权重，区分真实业务结果和可比较的版本表现。","intro":"上线后总点击率下降了。先写清想回答的问题，再决定哪一组数字值得拿来做版本判断。","sections":[["写下两个不同的问题","假设旧版搜索与推荐的点击率分别为 10% 和 2%，新版分别为 12% 和 4%。如果关心这周实际收到多少点击，就用各自真实的曝光数。如果想比较两个版本在同一批流量下的表现，就得先为两个渠道约定相同的权重。"],["给两个版本同一把尺","假设下个月的目标流量中，搜索和推荐各占一半。按这个比例重算，旧版预计点击率为 10% × 0.5 加 2% × 0.5，得到 6%。新版为 12% × 0.5 加 4% × 0.5，得到 8%。表中要标出这套权重是计划值，避免与实际结果混淆。"],["把结论写到证据允许的地方","固定搜索和推荐的占比，只消除了两组之间流量构成的差异。各渠道内部的用户、时段和内容也可能同时变化。报告中可以说新版在约定权重下高出两个百分点。要判断这次改版起了多大作用，还要检查版本如何分配给用户，以及观察期是否覆盖了相似的时段。"]],"claim":"固定权重让两版在相同流量构成下可比，因果解释仍需额外证据。","task":"按搜索占七成、推荐占三成分别重算两个版本的点击率，写一句结论和一条限制。","quiz":["如果目标流量中搜索占七成，新版的加权点击率是多少？","9.6%","8%","12% × 0.7 加 4% × 0.3 得到 9.6%。8% 对应两个渠道各占一半。"],"source":"斯坦福哲学百科 · 辛普森悖论","url":"https://plato.stanford.edu/entries/paradox-simpson/"},{"title":"证据明明在文档里，为什么助手没找到","topic":1,"type":"深度观点","delta":"沿着原文、检索结果和模型输入逐步定位证据丢失的位置。","intro":"一份通知写清了截止日期，助手却答不出来。先找到它收到的那份材料，再决定从哪里排查。","sections":[["从发送前的文本查起","假设原通知中有一句“报名延长至周五”，助手却只给出了旧日期。先检查检索命中的版本，再核对最终发给模型的文本。若摘要删掉了延期说明，或拼接时截掉了最后一段，调整提问语气也无法补回缺失的事实。"],["同一段证据，三个位置","Liu 等人在多文档问答和键值检索实验中发现，部分受测模型在关键信息位于长输入中间时表现较弱，信息放在开头或末尾时表现往往较好。研究提示我们，在确认原句已经送达之后，仍有必要看看它在输入中的位置。"],["把猜测变成可检查的结果","可以用同一批公开材料做三组对照，只调整含有延期说明的文档所在位置。每组用独立会话重复提问，同时检查日期和引用。一次答错不足以定位原因，某个模型上的结果也不能直接推广到所有模型和所有长度的输入。"]],"claim":"排查长文问答漏答时，先核实证据是否送达，再检验位置变化的影响。","task":"找一条容易漏掉的事实，分别标出它在原文、检索结果和最终输入中的位置。","quiz":["原文有关键日期，但最终输入中没有，先查哪里？","检索、摘要和截断过程","调整日期在输入中的位置","证据还没有送达。先找出它在哪一步消失，恢复之后才有条件测试位置影响。"],"source":"Liu 等 · Lost in the Middle（2024）","url":"https://aclanthology.org/2024.tacl-1.9/"},{"title":"为多文档问答设计一次位置对照实验","topic":1,"type":"进阶教程","delta":"把答案正确和引用有效分开记录，识别猜对答案却引错来源的情况。","intro":"用五份材料和一个有标准答案的问题，测试助手能否在不同位置找到证据并正确引用。","sections":[["先写好答案与依据","准备五份长度相近的虚构活动通知，给每份分配固定编号。只有材料 C 写有“摄影课改到三号教室”。提问“摄影课改到哪里？请给出材料编号和原句”。在测试前写下标准答案、编号和原句，避免根据助手的回答临时放宽要求。"],["控制顺序以外的变量","把材料 C 依次放在第一、第三和第五位，其余四份保持原来的相对顺序。每次都核对五份正文完整可见，编号随材料移动。固定模型版本、提问方式与生成参数，每组使用新会话，重复相同次数，并记录每轮输入顺序。"],["将命中和引用分开计数","每次作答分别检查教室是否正确、所引原句能否支持答案。只答对教室却引用材料 A 的回答，算答案命中一次、证据命中零次。按位置汇总两种命中率，再换几道问题重复试验，看看差异是否只出现在某个特殊例子里。"]],"claim":"同一组位置实验要同时比较答案命中率和证据命中率。","task":"写一张三行记录表，每行对应一个证据位置，分别留出试验次数、答对次数和引用有效次数。","quiz":["助手说对了教室，却引用了不含地点的通知，怎样记录？","答案命中，证据未命中","两项都命中","两项分别核验，教室正确不能证明助手引用的材料支持这个结论。"],"source":"实验思路参考 · Lost in the Middle（2024）","url":"https://aclanthology.org/2024.tacl-1.9/"},{"title":"搜索与推荐，读者从哪里找到你的内容","topic":2,"type":"实战案例","delta":"分别检查不同入口带来的访问量和访问后行为，为下一次选题寻找线索。","intro":"同一篇收纳教程从两个入口获得了相同的点击量。看看有多少读者真正打开了文中的清单。","sections":[["先约定记录方式","这组演示数据只讨论一篇收纳教程。把从搜索结果进入的访问记为搜索，从推荐列表进入的访问记为推荐。每次访问只记录一个入口，读者在本次访问中打开配套清单就算一次完成。这里的定义仅用于这张练习表。"],["相同点击量背后的差别","搜索入口获得 500 次曝光、50 次点击，其中 20 次打开清单。推荐入口获得 2,500 次曝光、50 次点击，其中 5 次打开清单。两边各带来 50 次访问，搜索的清单打开率为 40%，推荐为 10%，分母都是该入口的点击次数。"],["为下一篇留一个可检验的问题","可以提出一个猜想，推荐入口的读者也许在点开前还不知道文章附有清单。下一次保持正文和清单位置稳定，只调整入口文案是否明确说明清单用途。观察点击和清单打开两个环节，暂时不要把一次观察归结为平台分发规则。"]],"claim":"渠道贡献要结合目标行为来比较，同样的点击量可能带来不同的后续结果。","task":"换成自己的目标行为，分别为搜索和推荐写下曝光、点击、完成次数及统计时间。","quiz":["这篇教程的推荐入口带来多少次清单打开？","5 次","50 次","50 次是点击文章的次数，5 次是点击后在本次访问里打开配套清单的次数。"],"source":"Kengine 原创练习 · 收纳教程的模拟访问记录","url":""},{"title":"从曝光到转化，先把每一步的分母写清楚","topic":2,"type":"进阶教程","delta":"用同一组事件计算点击率、点击后转化率和曝光后转化率。","intro":"同事说转化率有 20%，你的表里却只有 1%。核对一下，两个人究竟从哪一步开始计算？","sections":[["先画出读者经过的三步","假设一篇教程获得 2,000 次曝光，其中 100 次产生点击，点击后有 20 次完成清单下载。练习中每次曝光最多计一次点击，每次点击最多计一次下载，只统计同一次访问里的动作。先把三步对应的事件定义写在表头，标明重复操作如何处理。"],["让每个比例回答一个问题","想知道入口能否吸引点击，用 100 除以 2,000，点击率为 5%。想知道点进来的访问有多少完成下载，用 20 除以 100，点击后转化率为 20%。若从最初的曝光开始算，用 20 除以 2,000，曝光后转化率为 1%。"],["核对相乘关系的前提","在这组前后衔接的事件中，5% 乘以 20% 正好是 1%。如果曝光统计的是展示次数，点击后转化率却按去重人数计算，两个比例中的点击口径就未必能约掉。遇到对不上的表格，先核对时间窗口和计数单位，再判断是否需要改内容。"]],"claim":"汇报转化率时要说清目标动作、起点、计数单位和统计时间。","task":"假设点击从 100 次增加到 200 次，曝光与下载量保持不变，重新计算三个比例。","quiz":["2,000 次曝光、200 次点击、20 次下载，点击后转化率是多少？","10%","1%","点击后转化率是 20 除以 200，得到 10%。1% 是从曝光开始计算的结果。"],"source":"Kengine 原创练习 · 模拟下载事件表","url":""}];
+baseArticles.forEach((a,i)=>{a.step=2+i%2;a.score=[9.2,8.7,9.1,8.5,8.9,8.4][i]});
+baseArticles.push(
+{title:"为什么我们总看到月球的同一面",type:"深度观点",topic:-1,step:0,score:9.1,intro:"试着把一只杯子的把手始终朝向圆心，你就能亲手观察同步自转。",delta:"区分相对地球的朝向与相对远处星空的朝向。",claim:"月球自转一周的时间与它绕地球公转一周的时间约相等。",task:"让杯把先始终朝向桌面中心，再始终朝向窗户，各绕一圈。",sections:[["容易漏掉的参照物","月球始终以大致相同的一面对着地球。判断它有无自转时，我们还得问一句，相对于谁？从远处星空看，指向地球的方向随公转而改变。"],["在桌面上绕一圈","在桌上放一支笔，让杯子围绕笔移动，杯把一直指向笔。移动半圈后，杯把相对于房间的朝向也转过了半圈。回到起点时，它完成了一整圈自转。"],["模型的边界","月球绕地球公转一周，自身也旋转约一周。这叫同步自转。实际轨道和视角还会造成微小摆动，让我们在不同时候见到边缘以外的一点区域。"]],quiz:["如果杯把方向相对窗户不变，桌子中央看到的杯面会怎样？","会不断改变","始终相同","固定朝向窗口时，杯子没有相对房间自转。"],source:"NASA · Moon Facts",url:"https://science.nasa.gov/moon/facts/"},
+{title:"为什么等车的时间比想象中更长",type:"深度观点",topic:-1,step:0,score:8.8,intro:"当班次不均匀时，乘客更有机会落在长间隔中。",delta:"班次平均间隔与随机乘客的平均等待是不同的统计量。",claim:"随机到站时，落在各个发车间隔中的概率与其时长成正比。",task:"画出十二分钟的时间轴，标上第 0、2、12 分钟的三次发车。",sections:[["两条平均间隔一样的线路","一条线路每六分钟发一次车。另一条线路的间隔在两分钟和十分钟之间交替。两条线每十二分钟都能发两班车。"],["随机到站的人","假设你均匀随机到站，固定间隔的线路平均要等三分钟。另一条线路有六分之一的概率等在短间隔里，六分之五的概率等在长间隔里。"],["算出实际等待","短间隔内平均等一分钟，长间隔内平均等五分钟。按时间加权，结果是四分二十秒。若你能按时刻表到站，前面的随机假设就不适用了。"]],quiz:["按时刻表在发车前一分钟到站，还能直接套用随机等待的结果吗？","不能","能","到站时刻已经不再均匀随机。"],source:"The Waiting-Time Paradox · 演示数据自拟",url:"https://arxiv.org/abs/2007.05883"});
+const picks=[
+{tag:"自由探索",subject:"天文学",min:3,title:"月亮总以同一面朝向我们，|它到底有没有自转？",short:"月亮总以同一面朝向我们，它自转吗？",answers:["有自转","没有自转"],correct:0,id:6,headline:"它每绕地球一周，也自转约一周。",why:"今天留一个位置给路线以外的好奇心。只要一个带把手的杯子，你就能在桌面上弄懂一个天文现象。",idea:"同步自转",more:"为什么月球背面也会被阳光照亮？"},
+{tag:"挑战直觉",subject:"数据思维",min:3,title:"两个渠道的点击率都提高了，|整体反而可能下降吗？",short:"两个渠道都进步了，整体反而会变差吗？",answers:["可能","不可能"],correct:0,id:0,headline:"可能。两个渠道的流量占比也在变。",why:"这道题来自「数据思维」的版本对比练习。它能帮你在下一次汇报时，决定先看哪一张表。",idea:"辛普森悖论",more:"什么时候更应该报告真实总量？"},
+{tag:"认知盲区",subject:"日常数学",min:2,title:"平均六分钟一班的公交，|平均只要等三分钟吗？",short:"公交平均 6 分钟一班，平均要等多久？",answers:["一定是","不一定"],correct:1,id:7,headline:"只有平均发车间隔，还算不出等待时间。",why:"从一个每天都可能遇到的场景出发，换个角度看看平均数。",idea:"等待时间悖论",more:"随机抽查正在运行的任务，为什么更容易遇到慢任务？"}
+];
+const seedReviews=[
+{title:"查准率与查全率",q:"检测器报出的 8 个问题全部属实。完整检查共找到 20 个问题。这个检测器做得如何？",key:"报告的 8 个全部属实，查准率为 100%。总共只找到了 8/20，查全率为 40%，还漏掉 12 个。",source:"数据思维 · 七天后再试"},
+{title:"证据的位置",q:"助手漏掉了材料中间的一条日期。你会先排查什么，再怎样验证位置的影响？",key:"先核对真正送给模型的输入是否包含该日期，再固定其他条件，只改变证据位置并重复比较。",source:"AI Agent 开发 · 次日回忆"}];
+const defaults={topics:baseTopics,topic:0,step:2,start:0,mode:0,marked:[],read:[],adopt:{},votes:{},answers:{},journal:[],notes:[],pins:[],positions:{},practices:seedReviews,pred:{},signal:{},more:[],attached:{},black:[],rescued:{},draft:{},asked:{},clippings:[],runs:[],pageMark:{},savedQ:[],quizLog:{},est:1};
+const storeKey="kengine.prototype.v3.2026-12";
+let storageOK=true,S;
+try{S={...structuredClone(defaults),...JSON.parse(localStorage.getItem(storeKey)||"{}")}}catch{S=structuredClone(defaults);storageOK=false}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(S))}catch{storageOK=false;notice("仅本次有效，浏览器未能保存原型记录。")}}
+let earlyPractice=false,lastSearch="",page=S.start,focus=S.mode,review=0,shelf=0,article=0,pane=0,backPage=0,backY=0,selectedText="",mapFocus="",answerShown=false,reviewId=-1,selCompare=[],compared=false,compareQ="",runNo=0,filterAudit=0,toastTimer,ro;
+const topic=()=>S.topics[S.topic],articles=()=>[...baseArticles,...S.more],art=i=>articles()[i];
+const catalog=()=>articles().map((a,i)=>i).filter(i=>art(i).topic===S.topic||S.attached[S.topic+":"+i]!==undefined);
+const atStep=(i,n)=>(art(i).topic===S.topic&&art(i).step===n)||[S.attached[S.topic+":"+i]].flat().includes(n);
+const kinds=["开放技术","高噪运营","创意工作流"];
+const due=()=>S.practices.map((r,i)=>i).filter(i=>!S.practices[i].result&&(!S.practices[i].due||S.practices[i].due<=Date.now()));
+const toggle=(a,v)=>a.includes(v)?a.splice(a.indexOf(v),1):a.push(v);
+const include=(a,v)=>{if(!a.includes(v))a.push(v)};
+const nextStep=()=>Math.max(0,topic().steps.findIndex((_,i)=>!topic().done.includes(i)));
+const prereq=n=>n===0||topic().done.includes(n-1);
+const nodeName=n=>"L"+(1+Math.floor(n/2))+"-0"+(n%2+1);
+const titleOf=i=>i<0?"自由探索":S.topics[i].name;
+const topicChoice=()=>S.topics.map((t,i)=>t.arch?"":`<option value="${i}" ${i===S.topic?"selected":""}>${esc(t.name)}</option>`).join("");
+const topicLabel=()=>`<div class="row meta tight"><i class="topicDot" style="background:${colors[S.topic%4]}"></i><span class="clip">${esc(topic().name)}</span></div>`;
+function notice(txt){clearTimeout(toastTimer);$("#toast").textContent=txt;toastTimer=setTimeout(()=>$("#toast").textContent="",3000)}
+const dialog=$("#dlg");
+function modal(title,html,wide=false){dialog.className=wide?"wide":"";dialog.innerHTML=`<div class="dialogWrap"><div class="between"><h2 id="dialogTitle">${esc(title)}</h2>${sym("close","关闭","x")}</div>${html}</div>`;if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
+function closeModal(){if(dialog.open)dialog.close()}
+function rail(){
+const order=S.topics.map((_,i)=>i).filter(i=>!S.topics[i].arch).sort((a,b)=>Number(S.topics[b].pin)-Number(S.topics[a].pin));
+$("#rail").innerHTML=`<button class="brand row" data-do="nav:0" aria-label="Kengine 今日发现">${logo}Kengine</button>
+<nav class="railNav">${areaIcons.map((icon,i)=>bt("nav:"+i,areas[i]+(i===3&&due().length?"<em>"+due().length+"</em>":""),"railLink"+((page===4?backPage:page)===i?" active":""),icon)).join("")}</nav>
+<div class="railTopic"><div class="between railTitle">我的主题${sym("new","新建主题","plus")}</div>
+${order.map(i=>bt("topic:"+i,`<i class="topicDot" style="background:${colors[i%4]}"></i><span class="grow clip">${esc(S.topics[i].name)}</span>${S.topics[i].pin?ic("pin"):S.topic===i&&page>0?ic("right"):""}`,"railLink"+(S.topic===i&&page>0?" bold":""))).join("")}
+${bt("manage","管理主题","railLink muted","folder")}</div>
+<div class="railFoot">${bt("prefs","偏好设置","railLink","gear")}<div class="row status">${storageOK?"本地原型 · 示例数据":"原型 · 仅本次有效"}</div></div>`;
+$("#bar").innerHTML=`<div class="between barIn">${sym("rail","菜单","menu","mobile")}<button class="quick" data-do="search">${ic("search")}<span>搜索资料<span class="hideSmall">、概念</span>或提问</span><kbd>Ctrl K</kbd></button><div class="row">${bt("audit",'<span class="hideSmall">雷达审计</span><span class="onlyMobile">审计</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">雷达审计</span>',"link","audit")}<i class="divider"></i>${bt("clip",'导入<span class="hideSmall" style="margin-left:-7px">资料</span>',"btn main","plus")}</div></div>`
+}
+
+
+function thumb(n){let inside=n===1?`<rect width="132" height="104" fill="#f4e5cf"/><g stroke="#af7d46" opacity=".27">${Array.from({length:11},(_,j)=>`<path d="M${j*13} 0v104 M0 ${j*13}h132"/>`).join("")}</g>
+<circle cx="95" cy="30" r="21" fill="#e9b368"/><path fill="#829989" d="M18 88v-30h13v30zm24 0V39h13v49zm24 0V51h13v37zm24 0V22h13v66z"/>
+<path fill="#285649" d="M23 88V66h10v22zm24 0V52h10v36zm24 0V62h10v26zm24 0V36h10v52z"/>
+<path d="M12 88h105" stroke="#2f5142" stroke-width="1.5"/>
+<path d="m12 27 36 8 27 22 41 15" fill="none" stroke="#bd562a" stroke-width="3"/><g fill="#fff1ce" stroke="#b04724" stroke-width="2"><circle cx="16" cy="28" r="3"/><circle cx="48" cy="35" r="3"/><circle cx="75" cy="57" r="3"/><circle cx="114" cy="71" r="3"/></g>`:n===2?`<rect width="132" height="104" fill="#dde9e6"/><circle cx="95" cy="25" r="17" fill="#f4c47f"/><path d="M0 50 27 20 76 58l28-31 28 17v55H0" fill="#9dbcb1"/><path d="M0 67 14 55l32 15 40-26 46 20v32H0" fill="#508174"/><path d="M0 77h132v27H0" fill="#e6d6b6"/><path d="M0 85h132" stroke="#b7b196" stroke-width="2"/><g fill="#1b5148"><path d="M11 67 18 31 25 67M111 71l6-44 8 44Z"/><rect x="24" y="41" rx="7" width="84" height="40"/></g><rect x="24" y="64" width="84" height="13" fill="#db773d"/><path d="M29 62V47h13v15zm17 0V47h12v15zm16 0V47h12v15zm17 0V47h10v15zm14 0V47h11v15z" fill="#fff4d3"/><path d="M31 64h11v13H31zm56 1h5v9h-5z" fill="#25675b"/><circle cx="42" cy="80" r="7" fill="#173933"/><circle cx="91" cy="80" r="7" fill="#173933"/><circle cx="42" cy="80" r="3" fill="#bdc3ad"/><circle cx="91" cy="80" r="3" fill="#bdc3ad"/><path d="M0 96h36m17 0h22m23 0h34" stroke="#fff9e8" stroke-width="3"/>`:`<rect width="132" height="104" fill="#17433c"/><circle cx="70" cy="51" r="33" fill="#e1d8b2"/><circle cx="60" cy="42" r="11" fill="#b6b89e"/><circle cx="84" cy="63" r="8" fill="#c5c3a3"/><ellipse cx="65" cy="52" rx="67" ry="19" fill="none" stroke="#e7b87e" transform="rotate(-26 65 52)"/>`;
+return `<svg class="thumb" viewBox="0 0 132 104" aria-hidden="true">${inside}</svg>`}
+function seeded(n){return ()=>((n=Math.imul(1664525,n)+1013904223>>>0)/4294967296)}
+let moonCanvas;
+function lunar(){
+ if(moonCanvas)return moonCanvas;
+ let c=document.createElement('canvas'),w=c.width=c.height=640,ctx=c.getContext("2d"),im=ctx.createImageData(w,w),data=im.data,R=seeded(2049),noise=Float32Array.from({length:65536},()=>R()-.5);
+ function grid(x,y){let a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,j=(a+256*b)&65535;u=u*u*(3-2*u);v=v*v*(3-2*v);return (noise[j]*(1-u)+noise[(j+1)&65535]*u)*(1-v)+(noise[(j+256)&65535]*(1-u)+noise[(j+257)&65535]*u)*v}
+ const seas=[[-.42,-.35,.36,.3],[.14,-.26,.18,.22],[.39,-.11,.18,.15],[-.58,.01,.19,.29],[-.38,.19,.21,.12],[.67,-.29,.12,.1],[.51,.16,.14,.14],[-.08,.015,.105,.09],[-.69,-.35,.16,.23]];
+ for(let y=0;y<w;y++)for(let x=0;x<w;x++){
+ let u=x/320-1,v=y/320-1,q=u*u+v*v;if(q>1)continue;
+ const z=Math.sqrt(1-q),f=grid(u*7+23,v*7+5),h=grid(u*21,v*21)+.55*grid(u*41,v*41)+.4*grid(u*92,v*92),m=grid(u*202,v*202),a=u+f*.16+h*.065,b=v+h*.07+grid(u*9,v*9)*.17;
+ let dark=0;for(let [xx,yy,ww,hh] of seas)dark=Math.max(dark,1-((a-xx)/ww)**2-((b-yy)/hh)**2);
+ const light=Math.max(.16,Math.min(1.04,.61+.44*z-.34*u-.18*v));
+ const col=(220-63*Math.min(1,dark*2.4)+f*46+h*38+m*54+(R()-.5)*62)*light;
+ let j=(y*w+x)*4;data[j]=col*1.035+5;data[j+1]=col*.95+12;data[j+2]=col*.76+21;data[j+3]=255;
+ }
+ ctx.putImageData(im,0,0);ctx.beginPath();ctx.arc(320,320,320,0,7);ctx.clip();
+ for(let i=0;i<4200;i++){
+ let x=R()*640-320,y=R()*640-320,t=(x*x+y*y)/102400;if(t>=1)continue;
+ let rad=i<70?3+R()**3*18:R()**4*5.5+.45;ctx.save();ctx.translate(x+320,y+320);ctx.rotate(Math.atan2(y,x));ctx.scale(Math.max(.18,Math.sqrt(1-t)),1);ctx.rotate(-Math.atan2(y,x));ctx.beginPath();ctx.arc(0,0,rad,0,7);
+ let g=ctx.createLinearGradient(-rad,-rad,rad,rad);g.addColorStop(0,"#18322d90");g.addColorStop(.55,"#554a3622");g.addColorStop(.9,"#fff1c080");ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="#fef5ce44";ctx.lineWidth=Math.max(.7,rad*.12);ctx.stroke();ctx.restore()}
+ moonCanvas=c;return c;
+}
+function paint(canvas,n){
+ let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ let ratio=Math.min(2,Math.max(1.5,devicePixelRatio||1));canvas.width=w*ratio;canvas.height=h*ratio;
+ const g=canvas.getContext("2d"),R=seeded(73),small=innerWidth<=620,cx=small?w*.54:w*.762,cy=small?125:h*.476,r=small?68:Math.min(w*.124,h*.34);
+ g.scale(ratio,ratio);
+ function line(a,b,x,y,color,lw=1){g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.strokeStyle=color;g.lineWidth=lw;g.stroke()}
+ function ellipse(x,y,a,b,tilt,color,lw=1,fill="",start=0,end=Math.PI*2){g.beginPath();g.ellipse(x,y,a,b,tilt,start,end);if(fill){g.fillStyle=fill;g.fill()}if(color){g.strokeStyle=color;g.lineWidth=lw;g.stroke()}}
+ function star(x,y,t){g.beginPath();g.moveTo(x,y-t);g.quadraticCurveTo(x+.06*t,y,x+.73*t,y);g.quadraticCurveTo(x+.06*t,y,x,y+t);g.quadraticCurveTo(x-.06*t,y,x-.73*t,y);g.quadraticCurveTo(x-.06*t,y,x,y-t);g.fillStyle="#fee2ab";g.fill()}
+ let grad=g.createRadialGradient(cx,cy,5,cx,cy,r*3.6);grad.addColorStop(0,"#366859");grad.addColorStop(.6,"#16493f");grad.addColorStop(1,"#0e3933");g.fillStyle=grad;g.fillRect(0,0,w,h);
+ for(let i=0;i<w*h*.14;i++){g.fillStyle=i%2?"#f0d6a80b":"#06141610";g.fillRect(R()*w,R()*h,1,1)}
+ for(let i=0;i<400;i++){let x=R()*w,y=R()*h;g.globalAlpha=(small?y<206: x>w*.48)?R()*.82:.12*R();ellipse(x,y,.3+R()*.9,.45+R()*.42,0,"",0,"#fff6cf")}g.globalAlpha=1;
+ g.save();g.translate(cx,cy);g.scale(r/110,r/110);
+ if(n===0){
+ for(let j of [131,139,194,279])ellipse(0,0,j,j,0,"#f7d89e49",.65);
+ for(let k=0;k<144;k++){let a=k*Math.PI/72,len=k%6?3:8;line(Math.cos(a)*131,Math.sin(a)*131,Math.cos(a)*(131+len),Math.sin(a)*(131+len),"#ebdcb458",.6)}
+ line(-12,-180,-12,178,"#c0cdaa55",.7);line(-260,0,305,0,"#dce9b436",.7);
+ g.setLineDash([2,4]);ellipse(0,0,231,73,.56,"#dbcc99a0",1);g.setLineDash([]);
+ ellipse(-5,0,268,72,-.365,"#e2bd80ab",1);
+ ellipse(-5,0,281,81,-.365,"#c8d2aa44",.6);
+ g.drawImage(lunar(),-110,-110,220,220);ellipse(0,0,110,110,0,"#fcdfac9e",.8);
+ ellipse(-5,0,268,72,-.365,"#f6d89cd1",1.35,"",.22,Math.PI-.3);
+ ellipse(-166,108,5.6,5.6,0,"#ffe5b8",1,"#cd7d4c");
+ ellipse(156,-95,8,8,0,"#edc37c",.9,"#d69759");ellipse(156,-95,12,12,0,"#e8d6a883",.7);
+ star(-174,-70,10);star(166,39,12);star(-204,-12,4);star(123,98,5);star(-137,15,4);
+ }else{
+ ellipse(0,0,137,137,0,"#d5db9e62");ellipse(0,0,170,170,0,"#d5db9e42");
+ let img=new Image();img.onload=()=>{if(canvas.isConnected&&canvas.width===Math.floor(w*ratio)&&n===focus){g.save();g.translate(cx,cy);g.scale(r/110,r/110);g.beginPath();g.arc(0,0,117,0,7);g.clip();g.drawImage(img,-154,-122,308,244);g.restore()}};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(thumb(n).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '));star(-157,-69,10);star(168,33,12);
+ }
+ g.restore();
+}
+
+
+const progressLabel=()=>`${topic().done.length} / ${topic().steps.length} 步`;
+const homeTitle=(t,a,label)=>`<div class="between sectionTitle"><h2>${t}</h2>${link(a,label+ic("right"))}</div>`;
+const experiment=(i)=>[0,1].includes(i)?`<div class="experiment stack"><div class="between wrap"><h3>把两版放在相同的流量构成下</h3>${badge("演示数据","orange")}</div><p class="meta">搜索点击率从 10% 到 12%，推荐从 2% 到 4%。拖动滑块，改变两个版本共同的搜索曝光占比。</p><label class="stack tight">搜索曝光占比 <b id="share">50%</b><input type="range" id="mix" min="0" max="100" value="50" step="5"></label><div class="row gap"><span>旧版</span><b id="oldVal" class="metric">6.0%</b>${ic("arrow")}<span>新版</span><b id="newVal" class="metric">8.0%</b></div><span class="meta">固定构成时，两版相差 2 个百分点。实际总量还取决于各自的曝光分配。</span></div>`:"";
+function discovery(){
+ const q=picks[focus],a=art(q.id),saved=S.marked.includes(q.id),ans=S.pred[focus],v=S.signal[focus],n=nextStep(),next=catalog().find(i=>!S.read.includes(i)&&atStep(i,n));
+ const html=`<header class="between pageHead"><div class="row"><h1>今日发现</h1><span class="todayDate">${fmtDay()}</span></div>${link("prefs","发现偏好","settings")}</header>
+ <section class="hero"><canvas id="sky" aria-hidden="true"></canvas>
+ <div class="heroCopy"><div class="row kicker"><span class="row">${ic('spark')}${q.tag}</span><i class="sep"></i>${q.subject} <span>·</span> ${q.min} 分钟</div>
+ <h2>${q.title.replace('|','<br>')}</h2>
+ <div class="row heroActions wrap">${q.answers.map((t,i)=>bt("guess:"+i,(ans===i?ic("check"):"")+t,"row")).join("")}${bt("guess:2",(ans===undefined?"直接看解释":"再看解释")+ic("arrow"),"explain")}</div>
+ ${link("why","为什么推荐","info").replace('class="link"','class="link why"')}</div>
+ ${sym("bookmark:"+q.id,saved?"取消收藏":"收藏到资料库","bookmark","heroSave"+(saved?" on":""))}
+ <div class="row heroNav"><span><b>0${focus+1}</b> / 03</span>${sym("focus:"+((focus+2)%3),"上一个问题","left")}${sym("focus:"+((focus+1)%3),"下一个问题","right")}</div></section>
+ ${ans===undefined?"":`<section class="paper stack reveal" id="reveal"><div class="between wrap"><div class="row">${badge(ans===2?"知识拆解":ans===q.correct?"判断正确":"再想一步",ans!==2&&ans!==q.correct?"orange":"")}<b class="green">${q.idea}</b></div>${exterior(a.source,a.url)}</div>
+ <h2>${q.headline}</h2><p class="text">${focus===1?a.sections[1][1]:a.sections[1][1]+" "+a.sections[2][1]}</p>${focus===1?experiment(0):""}
+ <div class="notice"><b>亲手试一次</b><p>${a.task}</p></div>
+ <div class="row wrap">${bt("read:"+q.id,"精读全文","btn main","book")}${bt("planReview:"+focus,S.practices.some(r=>r.pid===focus)?"查看复习计划":"七天后再试","btn","review")}${bt("attach:"+q.id,"加入路线","btn","plus")}${link("askPick","继续追问"+ic("arrow"))}</div>
+ <hr><div class="row wrap">${["早就知道","新且值得","太难了","暂时没兴趣"].map((x,i)=>`<button class="choice" aria-pressed="${v===i}" data-do="signal:${i}">${x}</button>`).join("")}</div>
+ ${v===undefined?"":`<div class="between wrap notice"><span>${["试试更深入的问题。"+q.more,"已记为有价值的新发现。你可以选择七天后再试。","试试从例子开始，再回来看这道题。","已记录偏好。可以先换个领域。"][v]}</span>${link("signal:"+v,"撤销")}<div class="row wrap">${v===1?bt("planReview:"+focus,"安排复习","btn sm"):v===2?bt("read:"+q.id,"从例子开始","btn sm"):bt("focus:"+((focus+1)%3),"换个问题","btn sm")}</div></div>`}</section>`}
+ <div class="previewPair">${picks.map((p,i)=>i===focus?"":`<button data-do="focus:${i}" class="teaser">${thumb(i)}<span class="grow"><span class="row meta wrap"><strong style="color:${i===1?'#9d5323':'#2e6a5e'}">${p.tag}</strong>·　${p.subject}　·　${p.min} 分钟</span><span class="textTitle">${p.short}</span></span>${ic("right")}</button>`).join("")}</div>
+ <div class="homeBottom"><div>${homeTitle("继续学习","nav:1","学习路线")}<div class="paper stack"><div class="row gap"><div class="unitIcon">${ic('book')}</div><div class="grow"><p class="meta clip">${esc(topic().name)}　·　${nodeName(n)}</p><h3 class="clip">${topic().done.length===8?"已完成全部节点":esc(topic().steps[n])}</h3></div>${bt(next!==undefined?"read:"+next:"step:"+n,next!==undefined?"继续精读":"回到路线","btn light")}</div><div class="row"><div class="grow">${pct(topic().done.length/8*100)}</div><span class="meta">${progressLabel()}</span></div></div></div>
+ <div>${homeTitle("到期复习","review:0","查看全部")}<div class="paper stack"><div class="row gap"><div class="unitIcon orange">${ic("review")}</div><div class="grow"><p class="meta">${due().length?"今天有 "+due().length+" 项待复习":"今天已完成"}</p><h3 class="clip">${due().length?esc(S.practices[due()[0]].title):"暂无到期任务"}</h3></div>${bt(due().length?"practice:"+due()[0]:"nav:3",due().length?"开始复习":"看记录","btn")}</div><div class="meta">换个场景，不看原文再试一次。</div></div></div></div>`;
+ return html
+}
+function render(keep=false){
+ const y=scrollY;ro?.disconnect();rail();document.title="Kengine · "+areas[page];
+ $("#bodypage").innerHTML='<div class="'+(keep?"":"screen")+'">'+[discovery,routeView,library,reviewView,reader][page]()+'</div>';
+ if($("#sky")){const c=$("#sky");ro=new ResizeObserver(()=>paint(c,focus));ro.observe(c);paint(c,focus)}
+ if($("#graph"))bindMap();
+ window.scrollTo(0,keep?y:0);readProgress()
+}
+function navigate(p){closeModal();document.body.classList.remove("openRail");page=p;render()}
+function read(i){lastSearch=dialog.open&&$("#query")?val("#query"):"";if(page!==4){backPage=page;backY=scrollY}article=i;pane=0;selectedText="";navigate(4)}
+function pickTopic(i){S.topic=i;S.step=nextStep();mapFocus="";selCompare=[];compared=false;review=0;shelf=0;save()}
+function readProgress(){const bar=$("#readProgress");if(!bar)return;const d=document.documentElement;bar.style.width=(Math.min(1,(d.scrollTop+innerHeight)/Math.max(1,$(".reader").scrollHeight+$(".reader").offsetTop))*100)+"%"}
+window.addEventListener("scroll",readProgress,{passive:true});
+function addSignal(j){if(S.signal[focus]===j)delete S.signal[focus];else S.signal[focus]=j;save();render(true)}
+
+
+function entry(i,short=false){
+ const a=art(i);
+ return `<div class="between line"><div class="stack tight grow"><div class="meta row wrap">${badge(a.type,i===0?"orange":"")}${S.read.includes(i)?"已读":"未读"}${S.adopt[i]?" · 已采纳":""}${S.marked.includes(i)?" · 已收藏":""}</div>${bt("read:"+i,esc(a.title),"pick large")}${short?"":`<p class="meta">${esc(a.delta)}</p>`}</div>${sym("read:"+i,"打开精读","right")}</div>`;
+}
+const deliverables=[
+ ["列出一项指标的名称、分子、分母和统计时间。","从一份周报中找出两个容易混淆的比例。","用同一组流量权重重算两版点击率，写出结果和一条限制。","设计一张对照表，注明两个版本为什么可比。","写出两种可能同时影响结果的变化。","标注一个结论还缺哪些信息。","提出一项只改变一个条件的实验。","提交一页包含判断、限制和下一步的报告。"],
+ ["写下助手应完成的任务和失败标准。","准备三段已知正确答案的原文。","在原文、检索结果和模型输入中分别定位一条证据。","设计三个有标准答案的问题。","固定材料，记录证据处在不同位置时的表现。","汇总一次失败的证据和可能原因。","制定一份可重复运行的评测清单。","提交一份有样例和改进建议的报告。"],
+ ["描述一类受众及其阅读目的。","选择一项可观测的完成行为。","比较搜索和推荐带来的后续行动。","写明点击、下载等比例的分母与时间。","为两个版本控制发布时间和受众。","列出结果差异和解释边界。","整理一份能复用的实验记录。","提交一个基于证据的内容计划。"]
+];
+const taskAt=i=>topic().custom[i]||deliverables[S.topic]?.[i]||"围绕「"+topic().steps[i]+"」提交一个实例，说明做法、结果与局限。";
+function routeView(){
+ const t=topic(),n=S.step,done=t.done.includes(n),locked=!done&&!prereq(n),items=catalog().filter(i=>atStep(i,n)),start=items.find(i=>!S.read.includes(i)),logs=t.logs.filter(x=>x.n===n),key=S.topic+"-"+n;
+ return `<header class="pageHead between wrap"><div class="row wrap"><h1>学习路线</h1>${topicLabel()}</div><div class="row">${link("manage","管理主题","settings")}${bt("new","新建主题","btn","plus")}</div></header>
+ <div class="paper stack" style="margin-bottom:20px"><div class="between wrap"><h2 class="wideText">${esc(t.name)}</h2><span class="green bold">已完成 ${progressLabel()}</span></div>${pct(t.done.length/8*100)}<div class="between wrap"><span class="text">${esc(t.goal)}</span>${link("sources","路线依据","book")}</div></div>
+ <div class="routeGrid"><nav class="paper routeList" aria-label="路线目录"><div class="between" style="padding:0 9px"><h3>路线目录</h3>${link("editTopic:"+S.topic,"调整")}</div>
+ ${t.steps.map((s,i)=>(i%2===0?`<div class="stage"><b>L${i/2+1}</b>${stages[i/2]}</div>`:"")+bt("step:"+i,esc(s),"row node"+(i===n?" active":"")+(t.done.includes(i)?" green":""),t.done.includes(i)?"done":prereq(i)?"dot":"lock")).join("")}</nav>
+ <div class="stack">
+ <section class="paper stack"><div class="between"><span class="meta">${nodeName(n)}　·　${stages[n>>1]}</span>${badge(done?"已完成":locked?"待解锁":"可学习",locked?"gray":"")}</div><h2 class="big">${esc(t.steps[n])}</h2>
+ <div class="notice"><b>这一步要做出什么</b><p>${esc(taskAt(n))}</p></div>
+ ${n?`<div class="row wrap meta">前置步骤 ${link("step:"+(n-1),esc(t.steps[n-1]),prereq(n)?"done":"lock")}${locked?"完成前置后可提交，资料可提前阅读。":""}</div>`:""}
+ <div class="row wrap">${done?((n<7?bt("step:"+(n+1),"下一步","btn main","arrow"):"")+bt("reopen","重新打开","btn","review")):((start!==undefined?bt("read:"+start,"开始精读","btn main","book"):!items.length?bt("scan","自动找资料","btn main","audit"):"")+(!locked?bt("finish","提交成果",start===undefined&&items.length?"btn main":"btn","check"):""))}${link("write","写笔记","edit")}</div></section>
+ <section class="paper stack"><div class="between wrap"><h3>这一步的资料 · ${items.length}</h3><div class="row wrap">${link("scan",items.length?"增量巡检":"找资料","audit")}${link("clip","导入","plus")}</div></div>
+ <div class="list">${items.map(i=>entry(i,true)).join("")||'<p class="meta">暂无关联文章，可导入正文或查看检索示例。</p>'}</div>
+ <div class="between wrap">${link("batch","为本阶段一起找资料")}<span class="meta">演示估算 · 每节点约 35 秒 / ¥0.32</span></div></section>
+ <section class="paper stack" id="notes"><h3>学习记录</h3>
+ <textarea data-draft="r${key}" id="journalText" placeholder="写下发现、问题或验证结果">${esc(S.draft["r"+key])}</textarea>
+ <div>${bt("addLog","保存笔记","btn")}</div>
+ ${logs.map(x=>`<div class="line"><div class="meta">${x.kind} · ${x.day}</div><div class="text">${esc(x.text)}</div></div>`).join("")}
+ ${items.filter(i=>S.read.includes(i)).map(i=>`<div class="meta row">${ic("done")} 读完了 ${link("read:"+i,esc(art(i).title))}</div>`).join("")}</section>
+ </div></div>`
+}
+function record(kind,text){topic().logs.unshift({n:S.step,day:fmtDay(),kind,text});save()}
+function library(){
+ const ids=catalog(),list=[ids,ids.filter(i=>!S.read.includes(i)),S.marked,ids.filter(i=>S.adopt[i])][shelf],top=list[0],a=art(top);
+ return `<header class="between wrap pageHead"><div class="row wrap"><h1>资料库</h1>${topicLabel()}</div><div class="row">${link("nav:1","学习路线","route")}${bt("scan","增量巡检","btn","audit")}</div></header>
+ <div class="stack"><div class="between wrap">${tabbar("shelf",["本期精选","未读","全部收藏","已采纳"],shelf)}<span class="meta">共 ${list.length} 篇</span></div>
+ ${a?`<section class="shelfHead"><div class="stack"><div class="row">${badge("推荐精读")}<span class="meta">${esc(a.type)} · ${a.score?("评分 "+a.score+" / 10"):"未评分"}</span></div>
+ <h2 class="big">${esc(a.title)}</h2><p class="text">${esc(a.intro)}</p><div class="row">${bt("read:"+top,"打开完整正文","btn main","book")}${sym("bookmark:"+top,S.marked.includes(top)?"取消收藏":"收藏","bookmark",S.marked.includes(top)?" on":"")}</div></div>
+ <div class="stack" style="align-content:center"><h3 class="green">相比已知新增</h3><p class="text">${esc(a.delta)}</p><blockquote>${esc(a.sections[0][1].slice(0,78))}${a.sections[0][1].length>78?"…":""}</blockquote></div></section>
+ ${list.length>1?`<div class="paper"><h3>其他资料</h3><div class="list mt">${list.slice(1).map(i=>entry(i)).join("")}</div></div>`:""}`:`<div class="paper stack"><h3>这里还没有文章</h3><p class="text">${shelf===2?"点击发现页或精读页的书签，即可在这里找到收藏。":"试试切换到本期精选，或导入一篇资料。"}</p><div>${bt("shelf:0","回到本期精选")}</div></div>`}
+ <div class="between wrap meta"><span>雷达记录 · ${lastRunTitle()}</span>${link("audit","查看筛选详情","audit")}</div></div>`
+}
+
+
+function fullQuote(i,p){
+ const str=art(i).sections[p][1],hit=S.notes.find(x=>x.article===i&&str.includes(x.quote));return hit?esc(str).replace(esc(hit.quote),"<mark>"+esc(hit.quote)+"</mark>"):esc(str)
+}
+function assistantTab(){
+ const a=art(article),history=S.asked[article]||[];
+ if(pane===0)return `<div class="stack"><div class="stack tight"><b>相比已知新增</b><p class="text">${esc(a.delta)}</p></div><hr><div class="stack tight"><b>正文目录</b>${a.sections.map(([title],j)=>link("seek:"+j,"0"+(j+1)+"　"+esc(title))).join("")}</div><hr><b>读完后验证</b><p class="text">${esc(a.task)}</p>${bt("readerAsk","检查我的理解","btn light","spark")}</div>`;
+ if(pane===1)return `<div class="stack">${selectedText?`<blockquote class="quote">${esc(selectedText.slice(0,160))}</blockquote>`:""}
+ <div class="meta">离线示例按问题匹配本篇段落，未连接模型。</div>
+ ${history.slice(-3).map(m=>`<div class="stack tight"><b class="wideText">${esc(m.q)}</b><p class="text">${esc(m.answer)}</p>${link("seek:"+m.idx,"查看依据 ["+(m.idx+1)+"]","file")}</div>`).join("")}
+ <div class="row wrap">${bt("prompt:0","给个例子","btn sm")}${bt("prompt:1","给我提示","btn sm")}</div><textarea id="readerInput" placeholder="对这段内容有什么疑问？" maxlength="600"></textarea>${bt("sendReader","提问","btn main","arrow")}</div>`;
+ if(pane===2)return `<div class="stack"><p class="meta">以下内容来自本篇示例正文。点击编号定位，外部资料另列。</p>${a.sections.map((s,j)=>`<div><blockquote class="quote">${esc(s[1].slice(0,103))}${s[1].length>103?"…":""}</blockquote>${link("seek:"+j,"["+(j+1)+"] "+esc(s[0]))}</div>`).join("")}${exterior(a.source,a.url)}</div>`;
+ return `<div class="stack"><b>阅读脉络</b>${a.sections.map(([title],j)=>`<div class="notice">${j+1}　${esc(title)}</div>`).join('<div class="center">↓</div>')}<hr><div class="meta">${a.score?"文章评分 · 示例值":"导入内容未经评分"}</div>${a.score?`<div class="metric">${a.score} <span class="meta">/ 10</span></div>${["具体性","认知增量","时效性","非推广性"].map((s,i)=>`<div class="stack tight"><div class="between meta"><span>${s}</span><b>${(a.score+[.3,-.3,-.4,.4][i]).toFixed(1)}</b></div><div class="barScore"><i style="width:${(a.score+[.3,-.3,-.4,.4][i])*10}%"></i></div></div>`).join("")}`:""}</div>`
+}
+function reader(){
+ const a=art(article),attempt=S.answers[article],correct=(article+1)%2;
+ return `<div class="readerProgress"><i id="readProgress"></i></div><div class="between wrap pageHead">${link("back","返回"+areas[backPage],"back")}${lastSearch?link("returnSearch","回到搜索结果","search"):""}<div class="row wrap">${S.adopt[article]?badge("已采纳"):""}${bt("readFlag",S.read.includes(article)?"已读 · 撤销":"标为已读","btn",S.read.includes(article)?"done":"check")}${sym("bookmark:"+article,S.marked.includes(article)?"取消收藏":"收藏","bookmark",S.marked.includes(article)?" on":"")}${bt("attach:"+article,"加入路线","btn","plus")}</div></div>
+ <div class="split"><article class="paper reader"><div class="stack"><div class="row wrap">${badge(a.type)}<span class="meta">${esc(titleOf(a.topic))} · ${a.local?"本地导入":"原创示例"} · 约 ${Math.max(2,Math.ceil(a.sections.reduce((s,v)=>s+v[1].length,0)/350))} 分钟</span></div>
+ <h1 class="big">${esc(a.title)}</h1><p class="large text">${esc(a.intro)}</p>${exterior(a.source,a.url)}<hr>
+ <div class="between wrap"><span class="meta">选中正文可高亮或追问</span><div class="row">${link("highlight","记高亮","edit")}${link("readerAsk","问书童","spark")}</div></div></div>
+ <div class="prose" id="prose">${a.sections.map(([title,txt],i)=>`<section id="part${i}"><h3>${esc(title)}</h3><p>${fullQuote(article,i)}</p></section>`).join("")}</div>
+ ${experiment(article)}
+ <div class="stack mt"><hr><div class="row wrap"><b>这篇资料对你有用吗？</b>${["有用","一般","无用"].map((t,i)=>`<button class="choice" aria-pressed="${S.votes[article]===i}" data-do="rate:${i}">${t}</button>`).join("")}</div>
+ ${a.quiz?`<div class="notice stack"><b>场景检验</b><h3>${esc(a.quiz[0])}</h3><div class="row wrap">${[0,1].map(i=>`<button class="choice" aria-pressed="${attempt===i}" data-do="test:${i}">${esc(a.quiz[i===correct?1:2])}</button>`).join("")}</div>${attempt!==undefined?`<p class="text"><b>${attempt===correct?"判断正确。":"再想一步。"}</b>${esc(a.quiz[3])}</p><span class="meta">首次作答 · ${S.quizLog[article]===correct?"正确":"需要复习"}</span>`:""}</div>`:""}
+ <h3>留下你认同的结论</h3><p class="meta">只有主动采纳才会进入已知论断。路线仍需单独提交成果。</p>
+ ${S.adopt[article]?`<blockquote class="quote">${esc(S.adopt[article])}</blockquote>${badge("已存入已知论断")}`:`<textarea id="claim" data-draft="c${article}">${esc(S.draft["c"+article]??a.claim)}</textarea>`}
+ <div class="row wrap">${!S.adopt[article]?bt("adopt","存入并标为已读","btn main","check"):""}${!S.read.includes(article)?bt("readFlag","仅读完"):""}${bt("back","返回"+areas[backPage])}</div></div></article>
+ <aside class="paper stack panel" id="companion"><div class="between"><h2 class="book">随身书童</h2><span class="green">${ic("spark")}</span></div>${tabbar("pane",["要点","提问","出处","评分"],pane)}<hr>${assistantTab()}</aside></div>`
+}
+function askReader(q){
+ const a=art(article),match=a.sections.findIndex(s=>selectedText&&s[1].includes(selectedText)),idx=match>=0?match:Math.min(a.sections.length-1,/例子|为什么|怎么|算|数据/.test(q)?1:/限制|结论|条件/.test(q)?2:0);
+ (S.asked[article]??=[]).push({q,idx,answer:q.includes("提示")?a.task:"可以先核对「"+a.sections[idx][0]+"」这一段。"+a.sections[idx][1].slice(0,150)});selectedText="";save();pane=1;render(true);$("#readerInput").focus()
+}
+function searchModal(value=""){
+ modal("搜索或提问",`<form id="seekForm" class="row"><input type="search" id="query" placeholder="试试「点击率为什么下降」" aria-label="搜索或提问" value="${esc(value)}" required maxlength="300"><button class="btn main nowrap">查找</button></form>
+ <div class="row wrap">${["点击率","月球","长文问答","公交"].map((x,i)=>bt("sampleSearch:"+i,x,"btn sm")).join("")}</div><div class="meta">只检索原型内的示例与导入正文。命中结果展示原文依据，不调用模型。</div><div class="searchHits" id="hits"></div>`,true);
+ $("#query").focus();if(value)doSearch(value);
+}
+function doSearch(q){
+ const term=q.toLowerCase().replace(/[\s？?，。]/g,"").replace("月亮","月球").replace("公交","等车");
+ const tokens=[term,...term.match(/[a-z0-9]+/g)||[]];for(let j=0;j<term.length-1;j++)tokens.push(term.slice(j,j+2));
+ const result=articles().map((a,i)=>{const words=[a.title,a.intro,a.claim,...a.sections.flat()].join(' ').toLowerCase();return {i,a,score:tokens.reduce((s,t)=>s+(t&&words.includes(t)?t.length:0),0)}}).filter(x=>x.score>0&&(x.a.topic<0||!S.topics[x.a.topic]?.arch)).sort((x,y)=>y.score-x.score);
+ $("#hits").innerHTML=result.length?`<div class="notice"><b>最相关的结论</b><p>${esc(result[0].a.claim)}</p>${link("read:"+result[0].i,"核对出处 [1]","external")}</div><div class="list mt">${result.map(x=>entry(x.i,true)).join("")}</div>`:`<div class="stack"><p class="text">本地资料里没有足够的证据。可以把问题留下，或补一篇资料。</p><div class="row">${bt("saveQuestion","留作待解问题","btn main")}${bt("clip","导入资料")}</div></div>`
+}
+
+
+const studyTitle=i=>i<8?topic().steps[i]:S.pins.find(p=>p.id===i)?.title||"";
+function pos(i){return S.positions[S.topic+":"+i]||(i<8?[17+33*((i>2&&i<6)?5-i:i%3),16+33*Math.floor(i/3)]:[83,82])}
+function pins(){return S.pins.filter(p=>p.topic===S.topic)}
+function lineMap(){return topic().steps.slice(1).map((_,i)=>{const [x,y]=pos(i),[xx,yy]=pos(i+1);return `<line x1="${x}%" y1="${y}%" x2="${xx}%" y2="${yy}%" stroke="#93af9b" stroke-width="1.7" stroke-dasharray="${topic().done.includes(i)?0:4}"/>`}).join("")}
+function mapView(){
+ const chosen=mapFocus===""?S.step:mapFocus,note=pins().find(p=>p.id===chosen);
+ return `<section class="stack"><div class="between wrap"><p class="meta">拖动节点调整位置，点击查看资料。</p>${bt("pinNew","贴便签","btn sm","plus")}</div>
+ <div class="graph" id="graph"><svg aria-hidden="true">${lineMap()}</svg>${[0,1,2,3,4,5,6,7,...pins().map(p=>p.id)].map(i=>`<button class="point ${i===chosen?"chosen":topic().done.includes(i)?"done":""}" style="left:${pos(i)[0]}%;top:${pos(i)[1]}%" data-node="${i}">${i>7?"便签":(topic().done.includes(i)?"✓ ":"")+nodeName(i)}<br>${esc(studyTitle(i))}</button>`).join("")}</div>
+ <div class="stack tight"><h3 class="wideText">${esc(studyTitle(chosen))}</h3><p class="text">${esc(note?note.body:taskAt(chosen))}</p>${note?`<div class="row">${link("pinEdit:"+chosen,"编辑便签")}${link("pinDelete:"+chosen,"删除便签")}</div>`:link("step:"+chosen,"在学习路线中打开","arrow")}
+ ${catalog().filter(i=>atStep(i,chosen)).map(i=>entry(i,true)).join("")}</div></section>`
+}
+function bindMap(){
+ const box=$("#graph");let dragging=false,dist=0;
+ box.querySelectorAll("[data-node]").forEach(b=>{const i=+b.dataset.node;
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);dragging=true;dist=0};
+ b.onpointermove=e=>{if(!dragging||!b.hasPointerCapture(e.pointerId))return;dist+=Math.abs(e.movementX)+Math.abs(e.movementY);if(dist<4)return;let rect=box.getBoundingClientRect(),x=Math.max(16,Math.min(84,100*(e.clientX-rect.left)/rect.width)),y=Math.max(12,Math.min(88,100*(e.clientY-rect.top)/rect.height));S.positions[S.topic+":"+i]=[x,y];b.style.left=x+"%";b.style.top=y+"%";box.querySelector("svg").innerHTML=lineMap()};
+ b.onpointerup=b.onpointercancel=()=>{dragging=false;save()};
+ b.onclick=e=>{if(dist<4||!e.detail){mapFocus=i;render(true)}}
+ })
+}
+function synthesis(){
+ const ids=catalog();return `<aside class="paper stack"><h3>多篇研读</h3><p class="meta">从当前主题选 2–6 篇，核对各自的结论与依据。</p>
+ ${ids.map(i=>`<label class="checkLine"><input type="checkbox" value="${i}" name="compare" ${selCompare.includes(i)?"checked":""}>${esc(art(i).title)}</label>`).join("")||'<p>当前主题还没有文章。</p>'}
+ <label class="field">对比角度<select id="angle">${opts(["对比核心结论","对比证据","对比实践任务"],Number(compareQ))}</select></label>
+ <button class="btn main" data-do="compare" id="compareBtn" ${selCompare.length<2?"disabled":""}>对比研读 · ${selCompare.length} 篇</button>
+ ${compared?`<section class="stack"><div class="meta">原文并列 · 示例整理</div>${selCompare.map((i,j)=>`<div><p class="text">${esc([art(i).claim,art(i).sections[0][1],art(i).task][+compareQ])}</p>${link("read:"+i,"["+(j+1)+"] "+esc(art(i).title))}</div>`).join("")}
+ ${[0,2,4].some(i=>selCompare.includes(i)&&selCompare.includes(i+1))?`<div class="notice">${selCompare.includes(0)?"前一篇解释了总量为什么下降，后一篇给出固定构成的对照方法。两者回答的问题不同。":selCompare.includes(2)?"先查证据是否进入模型输入，再设计位置对照。两个检查应按顺序做。":"先看两个渠道的目标行为，再核对每项比例的分母，才能比较贡献。"}</div>`:""}</section>`:""}</aside>`
+}
+
+function reviewView(){
+ const logged=S.practices.filter(r=>r.result),listed=S.practices.map((p,i)=>({...p,i})).sort((a,b)=>Number(!!a.result)-Number(!!b.result));
+ let left=review===0?`<div class="between wrap"><h2>我的复习计划</h2>${badge("到期 "+due().length+" 项","orange")}</div><p class="text">合上资料，换个场景再试一次。自评结果和路线进度分别记录。</p>
+ <div class="notice">自评独立完成 ${logged.filter(r=>r.result==="独立完成").length} 项　·　提示后完成 ${logged.filter(r=>r.result==="提示后完成").length} 项</div><div class="list">${listed.map(p=>`<div class="line between wrap"><div class="stack tight"><div class="meta">${esc(p.source)}</div><h3>${esc(p.title)}</h3><span class="meta">${esc(p.result||(!due().includes(p.i)?new Date(p.due).toLocaleDateString("zh-CN")+" 复习":"今天可练"))}</span></div><div class="row wrap">${due().includes(p.i)?link("later:"+p.i,"明天再做"):""}${bt("practice:"+p.i,p.result?"查看记录":due().includes(p.i)?"开始复习":"提前练习","btn light")}</div></div>`).join("")}</div>`
+ :review===1?mapView():review===2?`<h2>我的高亮笔记</h2>${S.notes.map((n,j)=>`<div class="stack tight"><blockquote class="quote">${esc(n.quote)}</blockquote><p class="text">${esc(n.text)}</p><div class="between wrap">${link("noteRead:"+j,esc(art(n.article).title),"book")}${link("noteRemove:"+j,"移除高亮")}</div></div>`).join("")||'<p class="meta">在精读页选一段原文，点击「记高亮」就能保存到这里。</p>'}`:`<h2>待解问题</h2>${S.savedQ.map((q,i)=>`<div class="line between wrap">${link("queryAgain:"+i,esc(q),"search")}${link("resolved:"+i,"已解决")}</div>`).join("")||'<p class="meta">搜索没有找到依据时，可以把问题留在这里。</p>'}${link("search","搜索或提问","search")}`;
+ return `<header class="between wrap pageHead"><div class="row wrap"><h1>复盘</h1>${topicLabel()}</div>${link("export","导出笔记","file")}</header>
+ <div class="stack">${tabbar("review",["复习计划","知识图谱","高亮笔记","待解问题"],review)}
+ <div class="split"><div class="paper stack">${left}</div>${synthesis()}</div></div>`
+}
+function practice(i){
+ const p=S.practices[i];modal(earlyPractice?"提前试练 · 保留到期安排":"换个场景试试",`${badge(p.source)}<h3>${esc(p.q)}</h3>
+ ${earlyPractice?'<p class="meta">提前体验用单独的记录，原来的复习日期不变。</p>':""}${p.result||answerShown?`<blockquote class="quote">${esc(p.response||"未写答案，已查看参考。")}</blockquote><div class="notice"><b>核对要点</b><p>${esc(p.key)}</p></div>${p.result?`<b>自评 · ${p.result}</b>${bt("close","完成","btn main")}`:`<p class="meta">按你看答案之前的表现自评。</p><div class="row wrap">${["独立完成","提示后完成","还需练习"].map((s,j)=>j===0&&!p.response?"":bt("assess:"+j,s,j===0?"btn main":"btn")).join("")}</div>`}`:`<textarea id="response" data-draft="p${i}" placeholder="先用自己的话讲讲原因……">${esc(S.draft["p"+i])}</textarea>${bt("showKey","核对答案","btn main")}`}`)
+}
+
+
+function settings(){
+ modal("偏好设置",`<div class="notice">独立原型 · 所有交互仅使用示例和本浏览器中的内容，不接入正式数据库或外部模型。</div>
+ <label class="field">打开时进入<select id="start">${opts(areas.slice(0,4),S.start)}</select></label>
+ <label class="field">优先看到的发现<select id="mode">${opts(["多看陌生领域 · 天文","联系现有主题 · 数据","从日常出发 · 出行"],S.mode)}</select></label>
+ <div class="meta">原型提供三条候选，偏好会更换主问题。正式版规划每天先从一道题开始。</div>
+ <div class="between wrap">${link("reset","重置原型数据")}${bt("savePrefs","保存偏好","btn main")}</div>`)
+}
+function manage(){
+ modal("管理主题",`<div class="list">${S.topics.map((t,i)=>`<div class="line stack tight"><div class="between"><h3 class="wideText">${esc(t.name)}</h3>${badge(t.arch?"已归档":t.pin?"已置顶":t.kind,t.arch?"gray":"")}</div><p class="meta wideText">${esc(t.goal)}</p><div class="row wrap">${t.arch?"":link("topic:"+i,"打开")+link("editTopic:"+i,"调整路线")+link("pinTopic:"+i,t.pin?"取消置顶":"置顶")}${link("archive:"+i,t.arch?"恢复":"归档")}</div></div>`).join("")}</div>${bt("new","新建主题","btn main","plus")}`)
+}
+let pendingTopic;
+function editTopic(i){
+ const t=S.topics[i];modal(t?"调整主题与路线":"新建学习主题",`<label class="field">主题名称<input id="topicName" class="input" value="${esc(t?.name)}" placeholder="例如 设计史入门" maxlength="60"></label><label class="field">领域类型<select id="kind">${opts(["开放技术","高噪运营","创意工作流"],["开放技术","高噪运营","创意工作流"].indexOf(t?.kind))}</select></label>
+ <label class="field">已有经验与学习目标<textarea id="goal" placeholder="想做出什么，能用多少时间？">${esc(t?.goal)}</textarea></label>
+ <label class="field">${t?"调整第一个待完成步骤的成果标准":"第一步的成果标准"}<input id="first" class="input" value="${esc(t?.custom[Math.max(0,t?.steps.findIndex((_,j)=>!t.done.includes(j)))])}" placeholder="例如 对照两个经典案例，列出三点差异"></label>
+ <p class="meta">使用本地四阶示例模板，不调用模型。已有主题会保留历史成果。</p>
+ <div class="row end">${bt("manage","返回")}${bt("previewTopic:"+i,"预览路线","btn main")}</div>`)
+}
+function previewTopic(i){
+ const name=$("#topicName").value.trim(),goal=$("#goal").value.trim()||"用自己的例子解释一个新知识。",kind=kinds[+$("#kind").value],first=$("#first").value.trim(),old=S.topics[i];
+ if(!name||S.topics.some((t,j)=>j!==i&&t.name===name)){ $("#topicName").setCustomValidity("请输入未重复的主题名");$("#topicName").reportValidity();return}
+ const t=old?structuredClone(old):newTopic(name,goal,["找出核心问题","核对基础概念","完成一个小例子","解释关键选择","对照两种做法","寻找失败边界","改进第一次成果","完成独立作品"],kind);
+ Object.assign(t,{name,goal,kind});let step=Math.max(0,t.steps.findIndex((_,j)=>!t.done.includes(j)));if(first)t.custom[step]=first;pendingTopic={i,t};
+ modal("预览四阶路线",`<div class="notice">${old?esc(old.name)+" → ":""}${esc(name)}<p>${esc(goal)}</p></div>
+ <div class="list">${t.steps.map((s,j)=>`<div class="line"><b>${nodeName(j)}　${esc(s)}</b>${j===step?`<p class="meta">${esc(t.custom[j]||deliverables[i]?.[j]||"提交真实例子，说明做法与局限。")}</p>`:""}</div>`).join("")}</div>
+ <div class="row end">${bt("reviseTopic","继续修改")}${bt("applyTopic",old?"应用调整":"创建路线","btn main")}</div>`)
+}
+function selectStep(ti=S.topic,step=S.step){
+ return `<label class="field">学习主题<select id="selectTopic">${S.topics.map((t,i)=>t.arch?"":`<option value="${i}" ${i===ti?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label><label class="field">关联节点<select id="selectStep">${opts(S.topics[ti].steps,step)}</select></label>`
+}
+const mockRuns=[
+ {name:"节点增量巡检",context:"数据思维 · 分组与加权平均",seconds:35,cost:"0.32",rows:[
+ ["收录",0,"正文与案例数据可核对"],["L0","领取全部高分模板","推广内容 · 示例域名 offers.example"],["L1","追踪链接的相同页面","网址重复"],["L2","一组数字的不同写法","与已有案例近似"],["L3","保留一个固定的参照组","与本节点已知方法接近，正文完整"],["异常","一份未读到的报告","正文获取超时"]]},
+ {name:"单节点检索",context:"AI Agent 开发 · 评测样本",seconds:19,cost:"0.08",rows:[["L0","免费模板下载","推广内容 · 示例域名 offers.example"],["异常","样本列表","正文抓取失败"]]}
+];
+function runs(){return [...S.runs,...mockRuns]}
+function lastRunTitle(){const r=runs()[0];return esc(r.name)+" · 本轮收录 "+r.rows.filter(row=>row[0]==="收录").length+" 篇 · "+r.seconds+" 秒 · ¥"+r.cost+"（模拟）"}
+const reasonTitles=["所有结果","收录","L0","L1","L2","L3","异常"];
+function audit(){
+ const all=runs(),r=all[runNo]||all[0],rows=r.rows,count=rows.filter(x=>x[0]==="收录").length,filtered=rows.filter(x=>!filterAudit||x[0]===reasonTitles[filterAudit]);
+ modal("雷达审计",`<label class="field">运行记录 · 演示环境<select id="run">${opts(all.map((r,i)=>r.name+" · "+r.context),runNo)}</select></label>
+ <div class="auditNum">${[["候选",rows.length],["收录",count],["耗时",r.seconds+"s"],["费用","¥"+r.cost]].map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join("")}</div>
+ ${!count?'<div class="notice amber">本轮零收录。下方按内容拦截、重复及系统异常列出原因，未获取正文的记录无法直接捞回。</div>':""}
+ ${tabbar("auditFilter",reasonTitles,filterAudit)}<div class="list">${filtered.map(([reason,title,cause])=>`<div class="line between wrap"><div class="stack tight"><div class="row wrap">${badge(reason,reason==="收录"?"":"gray")}<b>${esc(typeof title==="number"?art(title).title:title)}</b></div><span class="meta">${esc(cause)}</span></div>
+ ${reason==="收录"?link("read:"+title,"打开精读","right"):reason==="L3"?(S.rescued[title]!==undefined?link("read:"+S.rescued[title],"已捞回 · 阅读"):bt("rescue","仍然收录","btn sm")):reason==="L0"?bt("ban",S.black.length?"解除屏蔽":"屏蔽示例域名","btn sm"):reason==="异常"?link("retry","查看处理建议"):""}</div>`).join("")||'<p class="meta">这个阶段没有记录。</p>'}</div>
+ <p class="meta">L0 广告与来源 · L1 链接及指纹 · L2 近似内容 · L3 知识增量。捞回另记一轮，原审计不改写。费用仅作示意。</p>`,true)
+}
+function clipModal(){
+ modal("导入资料",`<p class="meta">正文会保存在本浏览器的原型中。仅提供链接时预览导入步骤，不会联网抓取。</p>
+ ${selectStep()}<label class="field">公开链接（可选）<input id="clipUrl" class="input" type="url" placeholder="https://…"></label>
+ <label class="field">粘贴正文<textarea id="clipText" rows="5" maxlength="30000" placeholder="可用下方示例体验通过、重复和拦截"></textarea></label>
+ <div class="row wrap">${link("clipSample:0","试填案例")}${link("clipSample:1","试填推广软文")}</div>
+ <div class="row end">${bt("close","取消")}${bt("clipGo","预览筛选结果","btn main","upload")}</div>`,true)
+}
+function addArticle(t,step,text,url,title){
+ const parts=text.split(/\n+/).filter(x=>x.trim()),first=parts[0].slice(0,96);
+ S.more.push({title:title||first.slice(0,30),type:"本地剪藏",topic:t,step,local:true,raw:text,intro:"以下为保存的完整示例正文，未进行模型提纯。",claim:first,delta:"已保留原文，请自行核对其中的新信息。",task:"找出一条可以核对的主张，写下它的限制条件。",source:url?"打开导入链接":"本地示例正文",url,sections:[["完整正文",text]]});return articles().length-1
+}
+function clipGo(){
+ const t=+$("#selectTopic").value,step=+$("#selectStep").value,url=$("#clipUrl").value.trim(),text=$("#clipText").value.trim();
+ if(url&&(!/^https?:\/\//i.test(url)||!$("#clipUrl").validity.valid)){ $("#clipUrl").setCustomValidity("请输入 HTTP 或 HTTPS 链接");$("#clipUrl").reportValidity();return}
+ if(!text){if(url)return modal("链接导入预览",`<div class="quote">${esc(url)}</div><p class="text">正式流程会依次获取正文、检查广告与重复、判断增量、提取证据。当前原型未联网，尚未收录。</p>${bt("clip","返回粘贴正文")}`);$("#clipText").setCustomValidity("请填写正文或链接");$("#clipText").reportValidity();return}
+ const existing=articles().findIndex(a=>(a.raw===text)||(url&&a.url===url)),spam=/加微|领取全部|限时买课/.test(text)||S.black.length&&url.includes("offers.example");
+ const id=spam?-1:existing>=0?existing:addArticle(t,step,text,url);
+ const why=spam?"含推广字样或在演示屏蔽名单内":existing>=0?"正文或链接已存在，未重复入库":"原文已存到本地示例资料库";
+ S.runs.unshift({context:S.topics[t].name+" · "+S.topics[t].steps[step],name:"剪藏",seconds:0,cost:"0.00",rows:[[spam?"L0":existing>=0?"L1":"收录",spam?"推广内容":id,why]]});save();runNo=filterAudit=0;
+ modal("筛选结果",`<span class="meta">本地规则演示 · 正文与链接去重、推广词检测</span><div class="notice">${why}</div><div class="row wrap">${id>=0?bt("read:"+id,"打开精读","btn main"):""}${bt("audit","查看审计")}${bt("clip","再导入一篇")}</div>`)
+}
+
+
+const update=(msg)=>{save();closeModal();render(true);if(msg)notice(msg)};
+const val=id=>$(id).value.trim();
+function valid(id){
+ if(val(id))return true;$(id).setCustomValidity("请填写内容");$(id).reportValidity();return false
+}
+function planReview(i){
+ if(S.practices.some(r=>r.pid===i)){review=0;navigate(3);return}
+ const pair=[["摄影师在绕演员走一圈时始终对着演员，相机相对房间转了几圈？","累计一圈。绕到对面时朝向相反，回到起点后又回到原来的朝向。"],["两组任务的通过率都提升，总通过率下降。先查什么？","先看任务难度分布，再固定两组的占比比较两个版本。"],["设备交替做一分钟和九分钟的任务。随机来检查，哪类更常见？","随机时刻有九成概率落在长任务里。按次数和按时间观察会不同。"]][i];
+ S.practices.push({pid:i,title:picks[i].idea,source:"今日发现 · 七天后再试",q:pair[0],key:pair[1],due:Date.now()+7*86400000});update("已加入七天后的复习计划，可提前练习。")
+}
+function scan(batch){
+ modal(batch?"阶段检索预览":"节点检索预览",`<p class="text">${esc(topic().name)} · ${esc(batch?stages[S.step>>1]:topic().steps[S.step])}</p><div class="notice">${batch?"同阶段 2 个节点 · 约 70 秒 · ¥0.64":"单个节点 · 约 35 秒 · ¥0.32"}</div><div class="meta">演示版会展示一轮已准备好的筛选记录。不会联网检索，也不会产生费用。</div>${bt("runDemo:"+Number(batch),"查看模拟巡检结果","btn main","audit")}`)
+}
+function demoScan(batch){
+ const ids=catalog().filter(i=>batch?(atStep(i,S.step)||atStep(i,S.step^1)):atStep(i,S.step));
+ S.runs.unshift({name:batch?"阶段巡检示例":"节点巡检示例",context:topic().name+" · "+(batch?stages[S.step>>1]:topic().steps[S.step]),seconds:batch?70:35,cost:batch?"0.64":"0.32",rows:[...ids.slice(0,2).map(i=>["收录",i,"演示已入库材料，不重复写入"]),...mockRuns[1].rows]});save();runNo=filterAudit=0;audit()
+}
+function noteModal(){
+ const a=art(article),quote=selectedText||a.sections[0][1];
+ modal("记高亮",`<p class="meta">${selectedText?"已选取正文片段":"未选中文字，默认使用正文首段。也可返回后自行划选。"}</p><blockquote class="quote" id="highlightQuote">${esc(quote)}</blockquote><textarea id="noteText" placeholder="你的想法（可选）"></textarea>${bt("saveHighlight","保存到复盘","btn main")}`)
+}
+function go(action){
+ const [op,str]=action.split(":"),i=Number(str),a=art(article);
+ switch(op){
+ case "close":closeModal();break;
+ case "rail":document.body.classList.toggle("openRail");break;
+ case "nav":navigate(i);break;
+ case "topic":pickTopic(i);navigate(1);break;
+ case "focus":focus=i;navigate(0);break;
+ case "guess":S.pred[focus]=i;save();render(true);$("#reveal").scrollIntoView({block:"nearest",behavior:"smooth"});break;
+ case "why":modal("为什么推荐",`${badge(picks[focus].tag)}<p class="text">${picks[focus].why}</p><p class="meta">本次来源 · 经核对的示例题。没有读取你的学习历史。</p>${bt("prefs","调整发现偏好")}`);break;
+ case "signal":addSignal(i);break;
+ case "planReview":planReview(i);break;
+ case "askPick":read(picks[focus].id);go("readerAsk");break;
+ case "bookmark":toggle(S.marked,i);update(S.marked.includes(i)?"已保存到资料库 · 全部收藏":"已取消收藏");break;
+ case "prefs":settings();break;
+ case "savePrefs":S.start=+$("#start").value;S.mode=+$("#mode").value;focus=[0,1,2][S.mode];update("已保存，启动页下次打开时生效。");break;
+ case "reset":modal("重置本地示例？",`<p>仅清除此原型保存的主题、练习、剪藏和笔记，恢复默认样例。正式数据不会受影响。</p><div class="row end">${bt("prefs","取消")}${bt("resetYes","重置原型","btn danger")}</div>`);break;
+ case "resetYes":S=structuredClone(defaults);focus=review=shelf=0;pickTopic(0);navigate(0);notice("已恢复示例");break;
+ case "search":searchModal();break;
+ case "returnSearch":searchModal(lastSearch);break;
+ case "sampleSearch":$("#query").value=["点击率","月球","长文问答","公交"][i];doSearch(val("#query"));break;
+ case "saveQuestion":if(valid("#query")){include(S.savedQ,val("#query"));update("已保存在复盘 · 待解问题")}break;
+ case "queryAgain":searchModal(S.savedQ[i]);break;
+ case "resolved":S.savedQ.splice(i,1);update("已移出待解列表");break;
+ case "manage":manage();break;
+ case "new":editTopic(-1);break;
+ case "editTopic":editTopic(i);break;
+ case "previewTopic":previewTopic(i);break;
+ case "reviseTopic":{const {t,i}=pendingTopic;editTopic(i);$("#topicName").value=t.name;$("#goal").value=t.goal;$("#kind").value=kinds.indexOf(t.kind);$("#first").value=t.custom[Math.max(0,t.steps.findIndex((_,j)=>!t.done.includes(j)))]||"";break}
+ case "applyTopic":{const {t,i}=pendingTopic;if(i>=0)S.topics[i]=t;else S.topics.push(t);pickTopic(i<0?S.topics.length-1:i);navigate(1);notice("已应用示例路线");break}
+ case "pinTopic":S.topics[i].pin=!S.topics[i].pin;save();rail();manage();break;
+ case "archive":{
+  const t=S.topics[i],other=S.topics.findIndex((x,j)=>j!==i&&!x.arch);
+  if(!t.arch&&other<0){modal("保留一个演示主题",`<p>示例需要一个可用主题来演示路线，可先创建另一个主题。</p>${bt("manage","返回管理")}`);break}
+  t.arch=!t.arch;if(S.topic===i&&t.arch)pickTopic(other);save();render(true);manage();break}
+ case "step":S.step=i;save();navigate(1);break;
+ case "sources":modal("路线依据",`<p class="meta">原型采用预设路线。以下为相关资料及可核对的参考，不代表已调用搜索。</p>${catalog().map(j=>entry(j,true)+exterior(art(j).source,art(j).url)).join("")||"还没有关联资料。"}`);break;
+ case "write":$("#journalText").focus();break;
+ case "addLog":if(valid("#journalText")){record("笔记",val("#journalText"));delete S.draft["r"+S.topic+"-"+S.step];update("笔记已保存")}break;
+ case "finish":modal("提交成果",`<div class="notice">${esc(taskAt(S.step))}</div><textarea id="deliver" data-draft="f${S.topic}-${S.step}" placeholder="做了什么，结果如何？也可以贴作品链接。">${esc(S.draft["f"+S.topic+"-"+S.step])}</textarea><p class="meta">提交会更新路线进度。独立验证结果在复盘里另外记录。</p>${bt("complete","提交并完成","btn main","check")}`);break;
+ case "complete":if(prereq(S.step)&&valid("#deliver")){record("已提交成果",val("#deliver"));include(topic().done,S.step);delete S.draft["f"+S.topic+"-"+S.step];update("成果已保存，路线进度已更新。")}break;
+ case "reopen":toggle(topic().done,S.step);record("重新打开","原成果已保留");update("已重新打开");break;
+ case "shelf":shelf=i;render(true);break;
+ case "attach":modal("加入学习路线",`<p class="text">${esc(art(i).title)}</p>${selectStep()}<p class="meta">把这篇资料关联到所选节点，不自动标记完成。</p>${bt("attachYes:"+i,"加入并打开节点","btn main")}`);break;
+ case "attachYes":{const t=+$("#selectTopic").value,n=+$("#selectStep").value;const key=t+":"+i;S.attached[key]=[...new Set([S.attached[key]??[],n].flat())];pickTopic(t);go("step:"+n);break}
+ case "scan":scan(false);break;
+ case "batch":scan(true);break;
+ case "runDemo":demoScan(i);break;
+ case "clip":clipModal();break;
+ case "clipSample":$("#clipText").setCustomValidity("");$("#clipText").value=i?"限时买课，加微领取全部高分模板。":"复盘笔记 · 曝光不变时，点击增加未必带来更多下载。\n假设两次发布都得到 1000 次曝光，点击从 50 次增加到 100 次，下载都为 10 次。点击率翻倍，点击后的下载率却从 20% 变为 10%。如果关心的是每次曝光带来的下载，两个版本都是 1%。";break;
+ case "clipGo":clipGo();break;
+ case "audit":runNo=filterAudit=0;audit();break;
+ case "auditFilter":filterAudit=i;audit();break;
+ case "retry":modal("正文获取失败",`<p>未获得可研读的正文，不能直接收录。正式系统可以在服务恢复后重试，或把你已有的正文粘贴进来。</p><div class="row">${bt("audit","返回审计")}${bt("clip","粘贴正文","btn main")}</div>`);break;
+ case "ban":if(S.black.length){S.black=[];save();audit()}else modal("屏蔽示例域名？",`<p>仅在原型内将 offers.example 加入名单，模拟后续导入拦截。不会改动正式黑名单。</p>${bt("banYes","确认屏蔽","btn danger")}${link("audit","返回审计")}`);break;
+ case "banYes":S.black=["offers.example"];save();audit();break;
+ case "rescue":{
+ const t="保留一个固定的参照组",id=addArticle(0,2,"当渠道比例变化时，另做一列固定权重下的对照值。\n例如每个版本都使用相同的七成搜索、三成推荐流量。列出原始结果和对照结果，同时写清样本边界。","","保留一个固定的参照组");S.rescued[t]=id;S.runs.unshift({name:"人工捞回",context:"数据思维",seconds:0,cost:"0.00",rows:[["收录",id,"人工确认收录，模拟提取完成"]]});save();runNo=filterAudit=0;audit();break}
+ case "read":read(i);break;
+ case "back":navigate(backPage);scrollTo(0,backY);break;
+ case "readFlag":toggle(S.read,article);update(S.read.includes(article)?"已标读完，未新增论断。":"已撤销已读，原有论断保留。");break;
+ case "adopt":if(valid("#claim")){S.adopt[article]=val("#claim");include(S.read,article);update("已采纳并标为已读，路线进度不变。")}break;
+ case "rate":S.votes[article]=i;update("已记录评价");break;
+ case "test":S.answers[article]=i;S.quizLog[article]??=i;update();break;
+ case "pane":pane=i;render(true);break;
+ case "readerAsk":pane=1;render(true);$("#readerInput").focus();break;
+ case "prompt":askReader(i?"请先给我一个提示":"可以举个例子吗？");break;
+ case "sendReader":if(valid("#readerInput"))askReader(val("#readerInput"));break;
+ case "seek":{const e=$("#part"+i);e.scrollIntoView({block:"center"});e.animate([{background:"#fbebb0"},{background:"transparent"}],1800);break}
+ case "highlight":noteModal();break;
+ case "saveHighlight":S.notes.unshift({article,quote:$("#highlightQuote").textContent,text:val("#noteText")});selectedText="";update("高亮已保存");break;
+ case "noteRead":{const n=S.notes[i];read(n.article);const j=art(n.article).sections.findIndex(s=>s[1].includes(n.quote));if(j>=0)go("seek:"+j);break}
+ case "noteRemove":S.notes.splice(i,1);update("已移除示例高亮");break;
+ case "review":review=i;navigate(3);break;
+ case "pinNew":case "pinEdit":{const pin=S.pins.find(p=>p.id===i);modal(pin?"编辑便签":"贴便签",`<input class="input" id="pinTitle" placeholder="便签标题" maxlength="12" value="${esc(pin?.title)}"><textarea id="pinBody" placeholder="这个想法和哪个知识点相关？">${esc(pin?.body)}</textarea>${bt("pinSave:"+(pin?i:0),"保存便签","btn main")}`);break}
+ case "pinSave":{if(!valid("#pinTitle"))break;const data={title:val("#pinTitle"),body:val("#pinBody"),topic:S.topic,id:i||Date.now()};if(i)Object.assign(S.pins.find(x=>x.id===i),data);else S.pins.push(data);mapFocus=data.id;update("已保存，拖动可调整位置");break}
+ case "pinDelete":S.pins=S.pins.filter(x=>x.id!==i);mapFocus="";update();break;
+ case "compare":compareQ=$("#angle").value;compared=true;render(true);break;
+ case "practice":reviewId=i;earlyPractice=!S.practices[i].result&&S.practices[i].due>Date.now();answerShown=!earlyPractice&&S.practices[i].response!==undefined;practice(i);break;
+ case "showKey":if(earlyPractice){const p=S.practices[reviewId];p.early=[...(p.early||[]),{text:val("#response"),date:Date.now()}];modal("提前试练",'<div class="notice">'+esc(p.key)+'</div><p class="meta">这次只作练习，已保留原计划的复习时间。</p>'+bt("close","知道了"));save();break}S.practices[reviewId].response??=val("#response");answerShown=true;save();practice(reviewId);break;
+ case "assess":{const r=S.practices[reviewId];r.result=["独立完成","提示后完成","还需练习"][i];if(i===2){S.practices.push({...r,result:null,response:undefined,due:Date.now()+86400000,source:"明日再练"})}update(i===2?"明天再练一次":"已保存自评结果");break}
+ case "later":S.practices[i].due=Date.now()+86400000;update("已推迟一天");break;
+ case "export":{const lines=["# Kengine · 原型学习笔记",...S.topics.flatMap(t=>["## "+t.name,...t.logs.map(x=>"- "+x.day+" "+x.kind+" "+x.text)]),"## 高亮",...S.notes.map(n=>"- "+n.quote+" "+n.text),"## 复习记录",...S.practices.map(p=>"- "+p.title+" · "+(p.result||"待复习"))];const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([lines.join("\n\n")],{type:"text/markdown"}));l.download="kengine-demo-notes.md";l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1500);break}
+ }
+}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-do]");if(el)go(el.dataset.do)});
+document.addEventListener("selectionchange",()=>{const s=getSelection();if(page===4&&s?.anchorNode&&$("#prose")?.contains(s.anchorNode)&&s.toString().trim())selectedText=s.toString().trim().slice(0,1800)});
+document.addEventListener("change",e=>{
+ const t=e.target;
+ if(t.id==="selectTopic")$("#selectStep").innerHTML=opts(S.topics[+t.value].steps,0);
+ if(t.id==="run"){runNo=+t.value;filterAudit=0;audit()}
+ if(t.name==="compare"){if(selCompare.length>=6&&t.checked){t.checked=false;return notice("每次最多选择 6 篇。")}toggle(selCompare,+t.value);compared=false;render(true)}
+ if(t.id==="angle"){compared=false;compareQ=+t.value;render(true)}
+});
+document.addEventListener("input",e=>{
+ const t=e.target;t.setCustomValidity?.("");
+ if(t.dataset.draft){S.draft[t.dataset.draft]=t.value;save()}
+ if(t.id==="clipUrl"||t.id==="clipText"){$("#clipText").setCustomValidity("");$("#clipUrl").setCustomValidity("")}
+ if(t.id==="query"){if(t.value.trim())doSearch(t.value.trim());else $("#hits").innerHTML=""}
+ if(t.id==="mix"){const n=+t.value;$("#share").textContent=n+"%";$("#oldVal").textContent=(2+.08*n).toFixed(1)+"%";$("#newVal").textContent=(4+.08*n).toFixed(1)+"%"}
+});
+document.addEventListener("submit",e=>{if(e.target.id==="seekForm"){e.preventDefault();doSearch(val("#query"))}});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();searchModal()}if(e.key==="Escape")document.body.classList.remove("openRail")});
+dialog.addEventListener("click",e=>{if(e.target===dialog)closeModal()});
+
+render();
+</script>
+</body>
+</html>
