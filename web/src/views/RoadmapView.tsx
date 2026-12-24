@@ -39,6 +39,8 @@ interface RoadmapViewProps {
   onAudit: (runId: string) => void;
   onChanged: () => void;
   notify: (message: string) => void;
+  onManage: () => void;
+  onNewTopic: () => void;
   scanProgress?: { nodeId: string; batch: boolean; message: string };
   scanOutcome?: ScanOutcome;
   scanEstimate?: ScanEstimate;
@@ -49,11 +51,12 @@ function StepMarker({ state }: { state: StepState }) {
   return <span className={`roadmap-step-marker roadmap-state-${state}`} aria-hidden="true" />;
 }
 
-function RoadmapIndex({ steps, selected, next, onSelect }: {
+function RoadmapIndex({ steps, selected, next, onSelect, onManage }: {
   steps: RoadmapStep[];
   selected: string;
   next?: string;
   onSelect: RoadmapViewProps["onSelect"];
+  onManage: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -65,7 +68,10 @@ function RoadmapIndex({ steps, selected, next, onSelect }: {
   }
 
   return <nav className="roadmap-index" aria-label="路线目录">
-    <h2 className="roadmap-index-title">路线目录</h2>
+    <div className="roadmap-index-head">
+      <h2 className="roadmap-index-title">路线目录</h2>
+      <button className="text-link" type="button" onClick={onManage}>调整</button>
+    </div>
     <button className="roadmap-index-toggle" type="button" ref={toggle}
       aria-controls={listId} aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
       路线目录 <span className="roadmap-chevron" aria-hidden="true" />
@@ -325,13 +331,11 @@ function RoadmapDetail({ roadmap, step, next, steps, onSelect, onRead, onScan, o
         {error && <p className="inline-error" role="alert">{error}</p>}
       </footer>
     </section>
-    <div className="roadmap-support">
-      <RoadmapMaterials nodeId={node.id} items={items} references={learningReferences(topic, node)}
-        onRead={onRead} onScan={onScan} onClip={onClip} scanEstimate={scanEstimate}
-        onAudit={onAudit} scanProgress={scanProgress} scanOutcome={scanOutcome} scanBusy={scanBusy} />
-      <RoadmapJournal topicId={topic.id} nodeId={node.id} items={items} entries={entries}
-        onChanged={onChanged} notify={notify} textareaRef={textarea} />
-    </div>
+    <RoadmapMaterials nodeId={node.id} items={items} references={learningReferences(topic, node)}
+      onRead={onRead} onScan={onScan} onClip={onClip} scanEstimate={scanEstimate}
+      onAudit={onAudit} scanProgress={scanProgress} scanOutcome={scanOutcome} scanBusy={scanBusy} />
+    <RoadmapJournal topicId={topic.id} nodeId={node.id} items={items} entries={entries}
+      onChanged={onChanged} notify={notify} textareaRef={textarea} />
   </div>;
 }
 
@@ -355,16 +359,25 @@ export function RoadmapView({ nodeId, ...props }: RoadmapViewProps) {
   const next = steps.find(({ state }) => state === "ready");
   const selected = steps.find(({ node }) => node.id === nodeId) ?? steps.find(({ node }) => node.code === nodeId)
     ?? next ?? steps.find(({ state }) => state === "blocked") ?? steps.at(-1);
-  const percent = steps.length ? Math.round(100 * completed / steps.length) : 0;
-
   return <main className="page roadmap">
-    <header className="roadmap-header">
-      <div>
-        <h1>{topic.name}</h1>
-        {topic.user_background && <details className="roadmap-background">
-          <summary>我的目标</summary>
-          <p>{topic.user_background}</p>
-        </details>}
+    <header className="page-head">
+      <div className="page-head-title">
+        <h1>学习路线</h1>
+        <span className="today-date">{topic.name}</span>
+      </div>
+      <div className="actions">
+        <button className="text-link" type="button" onClick={props.onManage}>管理主题</button>
+        <button className="button secondary" type="button" onClick={props.onNewTopic}>新建主题</button>
+      </div>
+    </header>
+    <section className="paper roadmap-progress" aria-label="路线进度">
+      <div className="roadmap-progress-heading">
+        <h2>{topic.name}</h2>
+        <span className="roadmap-percentage">已完成 {completed} / {steps.length} 步</span>
+      </div>
+      <progress value={completed} max={Math.max(1, steps.length)} aria-label="已完成节点" />
+      <div className="roadmap-progress-foot">
+        <p>{topic.user_background || "按节点推进，读完资料后提交这一步的成果。"}</p>
         {sources.length > 0 && <details className="roadmap-background roadmap-sources">
           <summary>路线依据 <span className="metric">· {sources.length} 个来源</span></summary>
           <ul role="list">{sources.map(source => <li key={source.url}>
@@ -373,16 +386,9 @@ export function RoadmapView({ nodeId, ...props }: RoadmapViewProps) {
           </li>)}</ul>
         </details>}
       </div>
-      <section className="roadmap-progress" aria-label="路线进度">
-        <p className="roadmap-progress-heading">
-          <span>已完成 <strong className="metric">{completed}</strong> / {steps.length} 步</span>
-          <span className="roadmap-percentage metric">{percent}%</span>
-        </p>
-        <progress value={completed} max={Math.max(1, steps.length)} aria-label="已完成节点" />
-      </section>
-    </header>
+    </section>
     {selected ? <div className="roadmap-workspace">
-      <RoadmapIndex key={topic.id} steps={steps} selected={selected.node.id} next={next?.node.id} onSelect={props.onSelect} />
+      <RoadmapIndex key={topic.id} steps={steps} selected={selected.node.id} next={next?.node.id} onSelect={props.onSelect} onManage={props.onManage} />
       <RoadmapDetail key={selected.node.id} {...props} step={selected} next={next} steps={steps} />
     </div> : <section className="roadmap-panel roadmap-empty">
       <h2>这个主题还没有路线节点</h2>

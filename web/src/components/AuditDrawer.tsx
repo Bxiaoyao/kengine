@@ -415,7 +415,7 @@ export function AuditDrawer({ topicId, initialRunId, onClose, onRead, onChanged 
     onRead(id);
   }
   const current = audit?.run.id === runId ? audit : null;
-  return <Dialog drawer title="找资料与筛选详情" onClose={onClose}>
+  return <Dialog wide title="雷达审计" onClose={onClose}>
     <div className="audit-panel">
       {runs === null && !error && <p role="status">正在读取运行记录</p>}
       {runs?.length === 0 && <p className="meta">该主题尚无运行记录。</p>}

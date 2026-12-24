@@ -78,9 +78,9 @@ export function ReaderToc({ headings, active, progress, minutes }: {
   </nav>;
 }
 
-export function ReaderDock({ headings, active, progress, minutes, visible, isRead, canFinish, onFinish }: {
+export function ReaderDock({ headings, active, progress, minutes, visible, isRead, canFinish, onFinish, onMarkRead }: {
   headings: readonly OutlineHeading[]; active: number; progress: number; minutes: number; visible: boolean;
-  isRead: boolean; canFinish: boolean; onFinish: () => void;
+  isRead: boolean; canFinish: boolean; onFinish: () => void; onMarkRead?: () => void;
 }) {
   const [tocOpen, setTocOpen] = useState(false);
   return <>
@@ -92,7 +92,10 @@ export function ReaderDock({ headings, active, progress, minutes, visible, isRea
       </div>}
       <span className="dock-status">{Math.round(progress * 100)}% · {remainingLabel(minutes, progress)}</span>
       {isRead ? <span className="dock-done tone-good">已读</span>
-        : canFinish && <button className={progress >= .6 ? "button" : "button secondary"} onClick={onFinish}>读完了，存下结论</button>}
+        : <>
+          {canFinish && <button className={progress >= .6 ? "button" : "button secondary"} onClick={onFinish}>读完了，存下结论</button>}
+          {onMarkRead && <button className="button secondary" onClick={onMarkRead}>仅标已读</button>}
+        </>}
     </div>
   </>;
 }

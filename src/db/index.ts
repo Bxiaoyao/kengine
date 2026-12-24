@@ -3,6 +3,13 @@ import { mkdirSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import Database from 'better-sqlite3';
 import type { DomainType, KnowledgeEnvelope, NodeStatus, UserRating } from '../schemas/index.js';
+import { migrateDiscovery } from './migrate-discovery.js';
+import { migrateExplore } from './migrate-explore.js';
+import { migrateDiscoveryP2 } from './migrate-p2.js';
+import { migrateFollowup } from './migrate-followup.js';
+import { TrackRepository } from './track-repo.js';
+import { migrateDiscoveryP1 } from './migrate-p1.js';
+import { DiscoveryRepository } from './discovery-repo.js';
 import { migrateLearningJournal, migratePhase2 } from './migrate-phase2.js';
 import { migrateTopicManagement } from './migrate-topics.js';
 import { canCompleteNode } from './roadmap.js';
@@ -52,7 +59,7 @@ import type {
 
 export type * from './types.js';
 
-const migrations = [schemaV1, schemaV2, schemaV3, schemaV4, migratePhase2, migrateLearningJournal, migrateTopicManagement];
+const migrations = [schemaV1, schemaV2, schemaV3, schemaV4, migratePhase2, migrateLearningJournal, migrateTopicManagement, migrateDiscovery, migrateDiscoveryP1, migrateExplore, migrateDiscoveryP2, migrateFollowup];
 
 export function openDatabase(filename: string): Database.Database {
   if (!filename) throw new Error('A database filename is required');
@@ -272,8 +279,8 @@ function toCurriculumPreview({ id, created_at, draft_json }: PreviewRow): Curric
   return { id, created_at, ...parseJson<CurriculumDraft>(draft_json) };
 }
 
-export class RepositoryInputError extends Error {}
-export class RepositoryConflictError extends Error {}
+export { RepositoryConflictError, RepositoryInputError } from './errors.js';
+import { RepositoryConflictError, RepositoryInputError } from './errors.js';
 
 function validatePosition({ pos_x, pos_y }: MapNodePosition): void {
   if ([pos_x, pos_y].some((value) => value !== undefined && !Number.isFinite(value))) {
@@ -282,7 +289,12 @@ function validatePosition({ pos_x, pos_y }: MapNodePosition): void {
 }
 
 export class Repository {
-  constructor(private readonly db: Database.Database) {}
+  readonly discoveries: DiscoveryRepository;
+  readonly tracks: TrackRepository;
+  constructor(private readonly db: Database.Database) {
+    this.discoveries = new DiscoveryRepository(db);
+    this.tracks = new TrackRepository(db);
+  }
 
   transaction<T>(operation: () => T): T {
     return this.db.transaction(operation).immediate();
@@ -1018,6 +1030,16 @@ export class Repository {
       .all(itemId).map(toClaim);
   }
 
+  markItemRead(itemId: string): KnowledgeItem | undefined {
+    const item = this.getKnowledgeItem(itemId);
+    if (!item) return undefined;
+    this.db.prepare<[string]>(`
+      UPDATE knowledge_items SET is_read = 1, read_at = COALESCE(read_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      WHERE id = ?
+    `).run(itemId);
+    return this.getKnowledgeItem(itemId);
+  }
+
   commitItemClaims(itemId: string, claims: readonly ClaimSelection[]): {
     item: KnowledgeItem; node: MapNode; claims: KnownClaim[];
   } | undefined {
@@ -1057,10 +1079,7 @@ export class Repository {
         if (id !== undefined && (sameTextId === undefined || sameTextId === id)) edit.run(text, id);
         else confirm.run(randomUUID(), item.node_id, text, itemId);
       }
-      this.db.prepare<[string]>(`
-        UPDATE knowledge_items SET is_read = 1, read_at = COALESCE(read_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-        WHERE id = ?
-      `).run(itemId);
+      this.markItemRead(itemId);
       const node = this.db.prepare<[string], MapNodeRow>(`
         SELECT ${mapNodeColumns} FROM curriculum_nodes WHERE id = ?
       `).get(item.node_id);

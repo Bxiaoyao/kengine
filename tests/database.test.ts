@@ -91,10 +91,13 @@ describe("database initialization", () => {
     const reader = new Repository(reopened);
     expect(reopened.pragma("journal_mode", { simple: true })).toBe("wal");
     expect(reopened.pragma("foreign_keys", { simple: true })).toBe(1);
-    expect(reopened.pragma("user_version", { simple: true })).toBe(7);
+    expect(reopened.pragma("user_version", { simple: true })).toBe(12);
     expect(reopened.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").pluck().all()).toEqual([
-      "curriculum_nodes", "curriculum_previews", "dead_letter", "knowledge_items", "known_claims", "learning_entries", "pipeline_runs",
-      "raw_document_attempts", "raw_documents", "search_frontiers", "study_chats", "topics", "user_highlights",
+      "curriculum_nodes", "curriculum_previews", "dead_letter", "discoveries", "discovery_batches", "discovery_events", "discovery_sources",
+      "explore_cache", "explore_runs",
+      "knowledge_items", "known_claims", "learning_entries", "learning_questions", "learning_tracks", "pipeline_runs", "practice_attempts",
+      "raw_document_attempts", "raw_documents", "reading_progress", "search_frontiers", "study_chats", "topics",
+      "track_attach_previews", "track_tasks", "user_highlights",
     ]);
     expect(reader.getTopic(topic.name)).toEqual(topic);
     expect(reader.getRun(run.id)).toEqual(expect.objectContaining(totals));
@@ -112,9 +115,9 @@ describe("database initialization", () => {
     expect(db.pragma("user_version", { simple: true })).toBe(0);
     expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'topics'").get()).toBeUndefined();
 
-    db.pragma("user_version = 8");
-    expect(() => openDatabase(filename)).toThrow("Unsupported database schema version: 8");
-    expect(db.pragma("user_version", { simple: true })).toBe(8);
+    db.pragma("user_version = 13");
+    expect(() => openDatabase(filename)).toThrow("Unsupported database schema version: 13");
+    expect(db.pragma("user_version", { simple: true })).toBe(13);
   });
 
   it("reads legacy curricula without migrating and preserves legacy rows on upgrade", () => {
@@ -137,7 +140,7 @@ describe("database initialization", () => {
 
     const migrated = connect(filename);
     const repo = new Repository(migrated);
-    expect(migrated.pragma("user_version", { simple: true })).toBe(7);
+    expect(migrated.pragma("user_version", { simple: true })).toBe(12);
     expect(repo.getTopic("existing")).toMatchObject({ name: "Existing", domain_type: "OPEN_TECH" });
     expect(repo.getNode("existing", "L1-01")).toMatchObject({ title: "Search basics", status: "mastered" });
     expect(repo.listFactAnchors("existing")).toEqual([]);
@@ -177,7 +180,7 @@ describe("database initialization", () => {
     const db = connect(filename);
     migratePhase2(db);
     const repo = new Repository(db);
-    expect(db.pragma("user_version", { simple: true })).toBe(7);
+    expect(db.pragma("user_version", { simple: true })).toBe(12);
     expect(db.pragma("foreign_key_check")).toEqual([]);
     expect(repo.getRawAttempt(1)?.raw_markdown).toBe(body);
     expect(repo.listRunItems("old-run")).toEqual([expect.objectContaining({
@@ -207,7 +210,7 @@ describe("database initialization", () => {
 
     const upgraded = connect(filename);
     const repo = new Repository(upgraded);
-    expect(upgraded.pragma("user_version", { simple: true })).toBe(7);
+    expect(upgraded.pragma("user_version", { simple: true })).toBe(12);
     expect(() => repo.setLearningCompleted("legacy", "legacy-child", true)).toThrow(RepositoryConflictError);
     expect(() => repo.setLearningCompleted("legacy", "legacy-unresolved", true)).toThrow(RepositoryConflictError);
     const note = repo.addLearningNote("legacy", "legacy-child", "  Record the baseline values.  ");

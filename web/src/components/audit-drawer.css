@@ -1,5 +1,5 @@
-.dialog.drawer:has(.audit-panel) {
-  width: min(100%, 760px);
+.dialog.dialog-wide:has(.audit-panel) {
+  width: min(760px, calc(100% - 28px));
 }
 
 .audit-panel {

@@ -24,7 +24,7 @@ node dist/cli.js db init
 Copy-Item .env.example .env
 ```
 
-从运行 CLI 的目录读取 `.env` 并解析相对路径。系统环境变量优先，`KENGINE_DB_PATH=:memory:` 可用于临时测试。模型可共享 `OPENAI_BASE_URL` 和 `OPENAI_API_KEY`，也可按角色单独指定。使用不同来源地址的角色需填自己的 Key。价格使用人民币，模型按每百万 Token、搜索和 Reader 按每千次请求。留空表示未知，填写 `0` 表示免费。
+从运行 CLI 的目录读取 `.env` 并解析相对路径。系统环境变量优先，`KENGINE_DB_PATH=:memory:` 可用于临时测试。`KENGINE_DISCOVERY=false` 会停用今日发现和复盘页，路线、资料库和精读仍可使用。模型可共享 `OPENAI_BASE_URL` 和 `OPENAI_API_KEY`，也可按角色单独指定。使用不同来源地址的角色需填自己的 Key。价格使用人民币，模型按每百万 Token、搜索和 Reader 按每千次请求。留空表示未知，填写 `0` 表示免费。
 
 `better-sqlite3` 安装时会尝试下载当前 Node.js 和平台对应的预编译包。若网络无法访问 GitHub 发布资产，可从 [better-sqlite3 v12.9.0 发布页](https://github.com/WiseLibs/better-sqlite3/releases/tag/v12.9.0) 取得设备对应的 `.tar.gz` 并校验，随后将 `npm_config_better_sqlite3_local_prebuilds` 指向存放压缩包的目录，再运行 `npm ci`。
 

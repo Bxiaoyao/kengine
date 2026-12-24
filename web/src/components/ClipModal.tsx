@@ -65,8 +65,8 @@ export function ClipModal({ topicId, initialNodeId, initialUrl, onClose, onRead,
         <option value="" disabled>{nodes?.length ? "选择路线节点" : nodes ? "主题没有路线节点" : "正在读取路线"}</option>
         {nodes?.map(node => <option value={node.id} key={node.id}>{node.stage} · {node.title}</option>)}
       </select></FormField>
-      <FormField label="正文" hint="同时填写链接和正文时，优先使用正文。"><textarea className="clip-body" name="content" placeholder="在这里粘贴文章、Markdown 或字幕全文" rows={7} /></FormField>
-      <FormField label="来源链接"><input name="url" type="url" maxLength={4096} placeholder="https://" defaultValue={initialUrl} /></FormField>
+      <FormField label="公开链接（可选）"><input name="url" type="url" maxLength={4096} placeholder="https://" defaultValue={initialUrl} /></FormField>
+      <FormField label="粘贴正文" hint="同时填写链接和正文时，优先使用正文。"><textarea className="clip-body" name="content" placeholder="在这里粘贴文章、Markdown 或字幕全文" rows={5} /></FormField>
       <details className="form-disclosure">
         <summary>标题与发布日期 <span>可选</span></summary>
         <div className="clip-optional">

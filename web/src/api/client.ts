@@ -1,8 +1,8 @@
 import type { MapNode, MapNodePatch, MapNoteInput, MapNodePosition, TopicMap } from "../../../src/db/types";
 import { readRun } from "./sse";
 import type {
-  ClaimSelection, CommittedItem, CurriculumNode, CurriculumPreview, IssueData, Item, ItemDetail, LearningEntry, LiveStage, ManagedTopic,
-  RoadmapData, RunAudit, RunHistoryEntry, StudyCitation, StudyMessage, Topic, TopicEntry, TopicUpdate, UserHighlight,
+  AttachPreview, ClaimSelection, CommittedItem, CurriculumNode, CurriculumPreview, IssueData, Item, ItemDetail, LearningEntry, LiveStage, ManagedTopic,
+  QuestionAnswer, ReadingProgress, ReviewSnapshot, RoadmapData, RunAudit, RunHistoryEntry, StudyCitation, StudyMessage, TodayDiscovery, Topic, TopicEntry, TopicUpdate, TrackView, UserHighlight,
 } from "../types/api";
 
 const path = encodeURIComponent;
@@ -32,7 +32,7 @@ const itemPath = (id: string) => "/items/" + path(id);
 type TopicInput = { name: string; domainType: Topic["domain_type"]; background?: string };
 type StudyAnswer = { messages: StudyMessage[]; answer: string; citations: StudyCitation[] };
 export const api = {
-  topics: (signal?: AbortSignal) => json<{ topics: TopicEntry[] }>("/topics", "GET", undefined, signal),
+  topics: (signal?: AbortSignal) => json<{ topics: TopicEntry[]; discoveryEnabled?: boolean }>("/topics", "GET", undefined, signal),
   managedTopics: (signal?: AbortSignal) => json<{ topics: TopicEntry[] }>("/topics?includeArchived=true", "GET", undefined, signal),
   createTopic: (input: TopicInput) => json<{ topic: Topic }>("/topics", "POST", input),
   updateTopic: (topicId: string, input: TopicUpdate) => json<{ topic: ManagedTopic }>(topicPath(topicId), "PATCH", input),
@@ -54,6 +54,40 @@ export const api = {
   deleteNote: (nodeId: string) => response("/nodes/" + path(nodeId), "DELETE"),
   detail: (itemId: string, signal?: AbortSignal) => json<ItemDetail>(itemPath(itemId), "GET", undefined, signal),
   commitClaims: (itemId: string, input: { claims: ClaimSelection[] }) => json<CommittedItem>(itemPath(itemId) + "/commit-claims", "POST", input),
+  markRead: (itemId: string) => json<{ item: Item }>(itemPath(itemId) + "/read", "PATCH", { read: true }),
+  todayDiscovery: (signal?: AbortSignal) => json<TodayDiscovery>("/discoveries/today", "GET", undefined, signal),
+  discoveryEvent: (discoveryId: string, input: { idempotencyKey: string; version: number; type: string; payload?: Record<string, unknown> }) =>
+    json<{ today: TodayDiscovery }>("/discoveries/" + path(discoveryId) + "/events", "POST", input),
+  practiceAttempt: (input: {
+    idempotencyKey: string; discoveryId: string; version: number; kind: "FIRST" | "RETEST" | "RECALL";
+    firstAnswer?: string; revealOnly?: boolean; scheduleRetest?: boolean; hintUsed?: boolean;
+  }) => json<{ today: TodayDiscovery }>("/practice/attempts", "POST", input),
+  practiceFollowup: (input: { discoveryId: string; version: number; kind: "RECALL" | "RETEST"; action: "defer" | "cancel" }) =>
+    json<{ today: TodayDiscovery }>("/practice/followups", "POST", input),
+  askQuestion: (input: { question: string; topicIds?: string[]; save?: boolean }) => json<QuestionAnswer>("/questions", "POST", input),
+  questions: (signal?: AbortSignal) => json<{ questions: Array<{ id: string; question: string; status: string }> }>("/questions", "GET", undefined, signal),
+  resolveQuestion: (id: string) => json<{ question: { id: string; status: string } }>("/questions/" + path(id), "PATCH", { status: "answered" }),
+  refreshExplore: (input: { acceptUnknown?: boolean }) => json<{ status: string; reason: string; today: TodayDiscovery }>("/discoveries/explore", "POST", input),
+  readingProgress: (itemId: string, signal?: AbortSignal) => json<{ progress: ReadingProgress | null }>(itemPath(itemId) + "/progress", "GET", undefined, signal),
+  saveReadingProgress: (itemId: string, input: { heading?: string | null; scrollRatio?: number | null; draft?: string | null }) =>
+    json<{ progress: ReadingProgress }>(itemPath(itemId) + "/progress", "PATCH", input),
+  trackForDiscovery: (discoveryId: string, version: number, signal?: AbortSignal) =>
+    json<{ track: TrackView | null }>("/tracks?discoveryId=" + path(discoveryId) + "&version=" + version, "GET", undefined, signal),
+  startTrack: (input: { discoveryId: string; version: number }) => json<TrackView>("/tracks", "POST", input),
+  submitTrackTask: (trackId: string, position: number, input: { firstAnswer: string; hintUsed?: boolean }) =>
+    json<TrackView>("/tracks/" + path(trackId) + "/tasks/" + position, "POST", input),
+  verifyTrackTask: (trackId: string, position: number, verdict: "independent" | "hinted" | "missed") =>
+    json<TrackView>("/tracks/" + path(trackId) + "/tasks/" + position + "/verify", "POST", { verdict }),
+  skipTrackTask: (trackId: string, position: number) =>
+    json<TrackView>("/tracks/" + path(trackId) + "/tasks/" + position + "/skip", "POST", {}),
+  stopTrack: (trackId: string, explanation?: string) =>
+    json<TrackView>("/tracks/" + path(trackId) + "/stop", "POST", explanation ? { explanation } : {}),
+  previewTrackAttach: (trackId: string, input: { topicId: string; nodeId: string }) =>
+    json<{ preview: AttachPreview }>("/tracks/" + path(trackId) + "/attach-preview", "POST", input),
+  applyTrackAttach: (trackId: string, previewId: string) =>
+    json<{ track: TrackView; preview: AttachPreview; node_status: string }>("/tracks/" + path(trackId) + "/attach", "POST", { previewId }),
+  review: (signal?: AbortSignal) => json<ReviewSnapshot>("/review", "GET", undefined, signal),
+  reviewExport: async () => (await response("/review/export")).text(),
   rateItem: (itemId: string, input: { rating: Rating; banDomain?: boolean }) => json<{ item: Item }>(itemPath(itemId) + "/rating", "PATCH", input),
   companionHistory: (itemId: string, signal?: AbortSignal) => json<{ messages: StudyMessage[] }>(itemPath(itemId) + "/companion/history", "GET", undefined, signal),
   askCompanion: (itemId: string, input: { question: string; quote?: string }) => json<StudyAnswer>(itemPath(itemId) + "/companion/chat", "POST", input),

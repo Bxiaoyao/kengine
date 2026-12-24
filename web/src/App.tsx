@@ -4,12 +4,19 @@ import { AuditDrawer } from "./components/AuditDrawer";
 import { ClipModal } from "./components/ClipModal";
 import { Dialog } from "./components/Dialog";
 import { FormActions, FormField } from "./components/FormField";
+import { PrefsDialog } from "./components/PrefsDialog";
+import { Rail } from "./components/Rail";
+import { SearchModal } from "./components/SearchModal";
 import { TopBar } from "./components/TopBar";
 import { TopicManager } from "./components/TopicManager";
-import type { IssueData, RoadmapData, RunAudit, RunHistoryEntry, Topic, TopicEntry, View } from "./types/api";
+import type { IssueData, RoadmapData, RunAudit, RunHistoryEntry, Topic, TopicEntry } from "./types/api";
+import { discoveryPagesEnabled, preferredHome, saveDiscoveryPages, saveHome, type HomeStart } from "./home";
+import { parseRoute, routeHash, type Route } from "./route";
+import { DiscoverView } from "./views/DiscoverView";
 import { IssueView } from "./views/IssueView";
 import { ReaderView } from "./views/ReaderView";
 import { MapSynthesisView } from "./views/MapSynthesisView";
+import { ReviewView } from "./views/ReviewView";
 import { RoadmapView, type ScanEstimate, type ScanOutcome } from "./views/RoadmapView";
 
 const domainNames: Record<Topic["domain_type"], string> = {
@@ -20,31 +27,14 @@ const stages: Record<string, string> = {
   stage3_l0_l1: "去掉广告和重复", stage3_l2_embedding: "比对相似内容", stage3_l2_fold: "合并相似内容",
   stage3_l3: "判断有没有新知识", stage4: "提炼要点",
 };
-type WorkspaceView = Exclude<View, "reader">;
-interface Route { topicId: string; view: View; itemId?: string; nodeId?: string; from?: WorkspaceView }
 const lastTopicKey = "kengine.last-topic";
 
-function workspaceView(value?: string): WorkspaceView {
-  return value === "map" || value === "issue" ? value : "roadmap";
-}
-
 function currentRoute(): Route {
-  try {
-    const [topicId = "", view, id, from, nodeId] = window.location.hash.slice(1).split("/").map(decodeURIComponent);
-    if (view === "reader" && id) return { topicId, view, itemId: id, from: workspaceView(from), nodeId };
-    return { topicId, view: workspaceView(view), nodeId: view === "roadmap" ? id : undefined };
-  } catch { return { topicId: "", view: "roadmap" }; }
+  return parseRoute(window.location.hash);
 }
 
-function navigate({ topicId, view, itemId, nodeId, from }: Route) {
-  const segments = [topicId, view];
-  if (view === "reader" && itemId) {
-    segments.push(itemId, from ?? "roadmap");
-    if (nodeId) segments.push(nodeId);
-  } else if (view === "roadmap" && nodeId) {
-    segments.push(nodeId);
-  }
-  window.location.hash = segments.map(encodeURIComponent).join("/");
+function navigate(route: Route) {
+  window.location.hash = routeHash(route);
 }
 
 function lastTopic(): string {
@@ -118,6 +108,9 @@ function NewTopicDialog({ onClose, onCreated }: { onClose: () => void; onCreated
 export function App() {
   const [route, setRoute] = useState(currentRoute);
   const [rememberedTopic, setRememberedTopic] = useState(lastTopic);
+  const [home, setHome] = useState(preferredHome);
+  const [localDiscovery, setLocalDiscovery] = useState(discoveryPagesEnabled);
+  const [serverDiscovery, setServerDiscovery] = useState(true);
   const [topics, setTopics] = useState<TopicEntry[] | null>(null);
   const [topicsLoadedEpoch, setTopicsLoadedEpoch] = useState(-1);
   const [issue, setIssue] = useState<IssueData | null>(null);
@@ -131,6 +124,12 @@ export function App() {
   const [lastScan, setLastScan] = useState<{ topicId: string; outcome: ScanOutcome } | null>(null);
   const [estimate, setEstimate] = useState<{ topicId: string; value?: ScanEstimate } | null>(null);
   const [toast, setToast] = useState("");
+  const [railOpen, setRailOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [lastSearch, setLastSearch] = useState("");
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [dueCount, setDueCount] = useState(0);
   const timeout = useRef<number>();
   const notify = useCallback((message: string) => {
     clearTimeout(timeout.current);
@@ -148,25 +147,59 @@ export function App() {
     api.topics(controller.signal).then(result => {
       if (controller.signal.aborted) return;
       setTopics(result.topics);
+      setServerDiscovery(result.discoveryEnabled !== false);
       setTopicsLoadedEpoch(epoch);
     }).catch((error: Error) => {
       if (!controller.signal.aborted) { setTopics([]); setProblem(error.message); notify(error.message); }
     });
     return () => controller.abort();
   }, [epoch, notify]);
+  useEffect(() => {
+    const controller = new AbortController();
+    api.todayDiscovery(controller.signal).then((today) => {
+      if (!controller.signal.aborted) setDueCount((today.due_recalls?.length ?? 0) + today.due_retests.length + (today.practice_waiting ?? 0));
+    }).catch(() => { /* The due badge is optional. */ });
+    return () => controller.abort();
+  }, [epoch]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchQuery("");
+        setSearchOpen(true);
+      }
+      if (event.key === "Escape") setRailOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const chosenTopic = topics?.find(topic => topic.id === route.topicId)
     ?? topics?.find(topic => topic.id === rememberedTopic) ?? topics?.[0];
   const topicId = chosenTopic?.id ?? "";
-  const view = route.topicId && route.topicId !== topicId ? "roadmap" : route.view;
+  const discoveryPages = serverDiscovery && localDiscovery;
+  const bareHome = !route.topicId && route.view === "roadmap";
+  const startView = !discoveryPages && (home === "discover" || home === "review") ? "roadmap" : home;
+  const reviewHome = discoveryPages && (route.view === "review" || (bareHome && startView === "review"));
+  const discoverHome = discoveryPages && !reviewHome && (route.view === "discover" || (bareHome && (startView === "discover" || (topics !== null && !topicId))));
+  const issueHome = !reviewHome && !discoverHome && bareHome && startView === "issue" && !!topicId;
+  const requestedView = !discoveryPages && (route.view === "discover" || route.view === "review") ? "roadmap" : route.view;
+  const view = reviewHome ? "review" : discoverHome ? "discover" : issueHome ? "issue" : route.topicId && route.topicId !== topicId ? "roadmap" : requestedView;
   const nodeId = route.topicId === topicId ? route.nodeId ?? "" : "";
   useEffect(() => {
-    if (topicsLoadedEpoch === epoch && route.topicId && route.topicId !== topicId) navigate({ topicId, view: "roadmap" });
-  }, [route.topicId, topicId, topicsLoadedEpoch, epoch]);
+    if (topicsLoadedEpoch !== epoch) return;
+    if (!discoveryPages && (route.view === "discover" || route.view === "review")) {
+      navigate({ topicId, view: "roadmap" });
+      return;
+    }
+    if (route.view === "discover" || route.view === "review") return;
+    if (!route.topicId && topics && !topicId && discoveryPages) navigate({ topicId: "", view: "discover" });
+    else if (route.topicId && route.topicId !== topicId) navigate({ topicId, view: "roadmap" });
+  }, [route.topicId, route.view, topicId, topics, topicsLoadedEpoch, epoch, discoveryPages]);
   useEffect(() => {
-    if (!topicId || (route.topicId && route.topicId !== topicId)) return;
+    if (!topicId || route.view === "discover" || route.view === "review" || (route.topicId && route.topicId !== topicId)) return;
     setRememberedTopic(topicId);
     try { localStorage.setItem(lastTopicKey, topicId); } catch { /* Topic selection still works without storage. */ }
-  }, [route.topicId, topicId]);
+  }, [route.topicId, route.view, topicId]);
   useEffect(() => {
     if (!topicId || (view !== "roadmap" && view !== "issue")) return;
     const controller = new AbortController();
@@ -190,10 +223,14 @@ export function App() {
   const activeIssue = issue?.topic.id === topicId ? issue : null;
   const activeRoadmap = roadmap?.topic.id === topicId ? roadmap : null;
   const from = view === "reader" ? route.from ?? "roadmap" : view;
-  const onRead = (itemId: string, sourceNode?: string) => navigate({
-    topicId, view: "reader", itemId, from, nodeId: sourceNode || nodeId || undefined,
-  });
-  const onBack = (sourceNode?: string) => navigate({ topicId, view: from, nodeId: nodeId || sourceNode });
+  const onRead = (itemId: string, sourceNode?: string) => {
+    setLastSearch("");
+    navigate({ topicId, view: "reader", itemId, from, nodeId: sourceNode || nodeId || undefined });
+  };
+  const onBack = (sourceNode?: string) => from === "discover"
+    ? navigate({ topicId: "", view: "discover" })
+    : from === "review" ? navigate({ topicId: "", view: "review" })
+    : navigate({ topicId, view: from, nodeId: nodeId || sourceNode });
   const onSelect = (selectedNodeId: string) => navigate({ topicId, view: "roadmap", nodeId: selectedNodeId });
   const onClip = (selectedNodeId?: string, url?: string) => setOpenPanel({ kind: "clip", nodeId: selectedNodeId, url });
   const onAudit = (runId?: string) => setOpenPanel({ kind: "audit", runId });
@@ -227,26 +264,44 @@ export function App() {
       if (batch) notify(`本阶段检索完成：新增 ${added} 篇资料${failed ? `，${failed} 个节点检索失败` : ""}。`);
     } finally { setRadar(null); refresh(); }
   }
-  return <>
-    <TopBar topics={topics ?? []} topicId={topicId} view={from}
-      onTopic={(id) => navigate({ topicId: id, view: "roadmap" })}
-      onView={(next) => navigate({ topicId, view: next, nodeId: next === "roadmap" ? nodeId : undefined })}
-      onNewTopic={() => setNewTopic(true)}
-      onManageTopics={() => setManageTopics(true)}
-      onClip={topicId ? () => onClip(view === "roadmap" ? nodeId : undefined) : undefined} />
+  const openView = (next: "discover" | "review" | "roadmap" | "issue" | "map") => navigate(next === "discover" || next === "review" ? { topicId: "", view: next } : { topicId, view: next, nodeId: next === "roadmap" ? nodeId : undefined });
+  return <div className="app-shell">
+    <Rail topics={topics ?? []} topicId={topicId} view={view === "reader" ? (route.from ?? "roadmap") : view} dueCount={discoveryPages ? dueCount : 0} discoveryPages={discoveryPages} open={railOpen}
+      onClose={() => setRailOpen(false)} onView={openView} onTopic={(id) => navigate({ topicId: id, view: "roadmap" })}
+      onNewTopic={() => setNewTopic(true)} onManage={() => setManageTopics(true)} onPrefs={() => setPrefsOpen(true)} />
+    <div className="app-frame">
+    <TopBar canClip={!!topicId} onMenu={() => setRailOpen(true)} onSearch={() => { setSearchQuery(""); setSearchOpen(true); }}
+      onAudit={() => topicId ? onAudit() : notify("先选择一个主题，再查看雷达审计。")}
+      onClip={() => topicId ? onClip(view === "roadmap" ? nodeId : undefined) : notify("先选择一个主题，再导入资料。")} />
     {topicId && view === "reader" && route.itemId
       ? <ReaderView itemId={route.itemId} key={route.itemId} onBack={onBack}
-        backLabel={from === "issue" ? "返回资料库" : from === "map" ? "返回知识图谱" : "返回学习路线"}
+        backLabel={from === "discover" ? "返回今日发现" : from === "review" ? "返回学习记录" : from === "issue" ? "返回资料库" : from === "map" ? "返回知识图谱" : "返回学习路线"}
+        onReturnSearch={lastSearch ? () => { setSearchQuery(lastSearch); setSearchOpen(true); } : undefined}
+        onAttach={discoveryPages ? () => navigate({ topicId: "", view: "discover" }) : undefined}
         onChanged={refresh} notify={notify} />
-      : topicId && view === "map" ? <MapSynthesisView key={topicId} topicId={topicId} onRead={onRead} onOpenNode={onSelect} notify={notify} />
+      : topicId && view === "map" ? <MapSynthesisView key={topicId} topicId={topicId} onRead={onRead} onOpenNode={onSelect}
+        onReview={() => discoveryPages ? navigate({ topicId: "", view: "review" }) : navigate({ topicId, view: "roadmap" })} notify={notify} />
       : view === "issue" && activeIssue ? <IssueView issue={activeIssue} onRead={onRead}
         onRoadmap={() => navigate({ topicId, view: "roadmap" })} onAudit={onAudit} onClip={onClip} />
       : view === "roadmap" && activeRoadmap ? <RoadmapView key={topicId} roadmap={activeRoadmap} nodeId={nodeId}
         onSelect={onSelect} onRead={onRead} onScan={selected => void scan(selected)} onClip={onClip}
         onChanged={refresh} notify={notify} onAudit={onAudit} scanBusy={!!radar}
+        onManage={() => setManageTopics(true)} onNewTopic={() => setNewTopic(true)}
         scanProgress={radar?.topicId === topicId ? radar : undefined}
         scanEstimate={estimate?.topicId === topicId ? estimate.value : undefined}
         scanOutcome={lastScan?.topicId === topicId ? lastScan.outcome : undefined} />
+      : view === "discover" ? <DiscoverView hasTopics={!!topicId} topics={topics ?? []} notify={notify} onChanged={refresh}
+        onContinue={() => topicId ? navigate({ topicId, view: "roadmap" }) : setNewTopic(true)}
+        onRead={(nextTopicId, itemId) => { setLastSearch(""); navigate({ topicId: nextTopicId, view: "reader", itemId, from: "discover" }); }}
+        onReview={() => navigate({ topicId: "", view: "review" })}
+        onPrefs={() => setPrefsOpen(true)}
+        onNewTopic={() => setNewTopic(true)} />
+      : view === "review" ? <ReviewView topicId={topicId} topicName={chosenTopic?.name} refreshKey={epoch} notify={notify} onChanged={refresh}
+        onOpenMap={() => topicId ? navigate({ topicId, view: "map" }) : undefined}
+        onOpenNode={(nodeId) => topicId ? navigate({ topicId, view: "roadmap", nodeId }) : undefined}
+        onRead={(nextTopicId, itemId) => { setLastSearch(""); navigate({ topicId: nextTopicId, view: "reader", itemId, from: "review" }); }}
+        onSearch={(query) => { setSearchQuery(query ?? ""); setSearchOpen(true); }}
+        onDiscover={() => navigate({ topicId: "", view: "discover" })} />
         : <main className="page workspace-empty">
           <h1>{topics === null ? "正在打开工作台" : problem ? "工作台暂不可用" : topicId ? "正在打开" + (view === "issue" ? "资料库" : "学习路线") : "从一个学习方向开始"}</h1>
           {problem ? <><p>{problem}</p><button className="button" onClick={refresh}>重试</button></>
@@ -261,12 +316,24 @@ export function App() {
         setManageTopics(false);
         navigate({ topicId: id, view: "roadmap" });
         refresh();
-      }} onChanged={refresh} />}
+      }} onChanged={refresh} onNewTopic={() => setNewTopic(true)} />}
     {openPanel?.kind === "clip" && topicId && <ClipModal key={topicId} topicId={topicId} initialNodeId={openPanel.nodeId}
       initialUrl={openPanel.url}
       onClose={() => setOpenPanel(null)} onRead={onRead} onChanged={refresh} />}
     {openPanel?.kind === "audit" && topicId && <AuditDrawer key={topicId} topicId={topicId} initialRunId={openPanel.runId}
       onClose={() => setOpenPanel(null)} onRead={onRead} onChanged={refresh} />}
+    {searchOpen && <SearchModal initial={searchQuery} canClip={!!topicId} onClose={() => { setSearchOpen(false); refresh(); }} notify={notify}
+      onClip={() => topicId ? onClip() : notify("先选择一个主题，再导入资料。")}
+      onRead={(nextTopicId, itemId, query) => {
+        setLastSearch(query);
+        navigate({ topicId: nextTopicId, view: "reader", itemId, from: view === "discover" || view === "review" ? view : "issue" });
+      }} />}
+    {prefsOpen && <PrefsDialog home={home} discoveryPages={localDiscovery} serverDiscovery={serverDiscovery} onClose={() => setPrefsOpen(false)}
+      onSave={(next: HomeStart, pages: boolean) => {
+        saveHome(next); setHome(next); saveDiscoveryPages(pages); setLocalDiscovery(pages);
+        notify("已保存，启动页下次打开时生效。");
+      }} />}
     {toast && <div className="toast" role="status"><span>{toast}</span><button onClick={() => setToast("")}>关闭</button></div>}
-  </>;
+    </div>
+  </div>;
 }

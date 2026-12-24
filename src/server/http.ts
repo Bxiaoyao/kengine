@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import { z } from "zod";
 import type { Config } from "../config.js";
 import type { Repository } from "../db/index.js";
+import type { ExploreTools } from "../pipeline/explore/external.js";
 
 export interface ServerDependencies {
   repo: Repository;
@@ -11,6 +12,8 @@ export interface ServerDependencies {
   webRoot?: string;
   host?: string;
   allowedHosts?: readonly string[];
+  now?: () => Date;
+  explore?: ExploreTools;
 }
 
 type ApiErrorStatus = 400 | 403 | 404 | 409 | 413 | 415 | 422 | 500 | 502 | 503;

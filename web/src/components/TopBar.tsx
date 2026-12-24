@@ -1,34 +1,21 @@
-import type { TopicEntry, View } from "../types/api";
-import { TopicSwitcher } from "./TopicSwitcher";
-
-type WorkspaceView = Exclude<View, "reader">;
-const sections: readonly { view: WorkspaceView; label: string }[] = [
-  { view: "roadmap", label: "学习路线" }, { view: "issue", label: "资料库" }, { view: "map", label: "复盘" },
-];
-
-export function TopBar({ topics, topicId, view, onTopic, onView, onNewTopic, onManageTopics, onClip }: {
-  topics: TopicEntry[]; topicId: string; view: WorkspaceView; onTopic: (id: string) => void; onView: (view: WorkspaceView) => void;
-  onNewTopic: () => void; onManageTopics: () => void; onClip?: () => void;
+export function TopBar({ canClip, onMenu, onSearch, onAudit, onClip }: {
+  canClip: boolean; onMenu: () => void; onSearch: () => void; onAudit: () => void; onClip: () => void;
 }) {
-  return <header className="masthead">
-    <div className="masthead-inner">
-      <button className="wordmark" onClick={() => onView("roadmap")} aria-label="Kengine 学习路线">
-        <span className="wordmark-mark" aria-hidden="true">K</span><span className="wordmark-text">Kengine</span>
+  return <header className="work-bar">
+    <div className="work-bar-inner">
+      <button className="icon-btn rail-menu" aria-label="菜单" onClick={onMenu}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
       </button>
-      <div className="topic-switch">
-        {topics.length ? <TopicSwitcher topics={topics} topicId={topicId} onTopic={onTopic}
-          onNewTopic={onNewTopic} onManageTopics={onManageTopics} />
-          : <button className="quiet" onClick={onNewTopic}>新建主题</button>}
+      <button className="quick-search" onClick={onSearch}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm5 11 4 4" /></svg>
+        <span>搜索资料、概念或提问</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <div className="work-bar-tools">
+        <button className="text-link" onClick={onAudit}>雷达审计</button>
+        <i className="bar-divider" />
+        <button className="button" disabled={!canClip} onClick={onClip}>导入资料</button>
       </div>
-      {topicId && <nav className="masthead-nav" aria-label="工作台">
-        {sections.map(section => <button key={section.view} onClick={() => onView(section.view)}
-          aria-current={view === section.view ? "page" : undefined}>{section.label}</button>)}
-      </nav>}
-      {onClip && <div className="masthead-tools">
-        <button className="button secondary" onClick={onClip} aria-label="导入资料">
-          <span aria-hidden="true">＋</span><span className="masthead-tool-label"> 导入资料</span>
-        </button>
-      </div>}
     </div>
   </header>;
 }

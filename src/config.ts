@@ -20,6 +20,7 @@ const envSchema = z.object({
   KENGINE_OUTPUT_DIR: optionalText,
   KENGINE_DOMAIN_BLACKLIST_PATH: optionalText,
   KENGINE_ALLOWED_HOSTS: optionalText,
+  KENGINE_DISCOVERY: z.preprocess(blankToUndefined, z.enum(["true", "false"]).optional()),
   KENGINE_FETCH_TIMEOUT_MS: optionalTimeout,
   KENGINE_MODEL_TIMEOUT_MS: optionalTimeout,
 
@@ -98,6 +99,7 @@ export interface Config {
   outputDir: string;
   domainBlacklistPath: string;
   allowedHosts: string[];
+  discoveryEnabled: boolean;
   fetchTimeoutMs: number;
   modelTimeoutMs: number;
   maxResultsPerDomain: number;
@@ -140,6 +142,7 @@ export function parseConfig(env: NodeJS.ProcessEnv, directory = process.cwd()): 
     outputDir: resolve(directory, settings.KENGINE_OUTPUT_DIR ?? "output"),
     domainBlacklistPath: resolve(directory, settings.KENGINE_DOMAIN_BLACKLIST_PATH ?? "data/domain_blacklist.json"),
     allowedHosts: allowedHosts(settings.KENGINE_ALLOWED_HOSTS),
+    discoveryEnabled: settings.KENGINE_DISCOVERY !== "false",
     fetchTimeoutMs: settings.KENGINE_FETCH_TIMEOUT_MS ?? 12_000,
     modelTimeoutMs: settings.KENGINE_MODEL_TIMEOUT_MS ?? 35_000,
     maxResultsPerDomain: settings.MAX_RESULTS_PER_DOMAIN ?? 2,

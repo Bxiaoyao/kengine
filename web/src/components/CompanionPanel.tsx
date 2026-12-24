@@ -1,17 +1,24 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../api/client";
 import type { ItemDetail, StudyMessage } from "../types/api";
+import type { OutlineHeading } from "./ReaderOutline";
 import { FlowDiagramSvg } from "./FlowDiagramSvg";
 import { ReaderBrief } from "./ReaderBrief";
 import { StudyAnswer } from "./StudyAnswer";
 
 const tabs = [{ id: "brief", name: "要点" }, { id: "ask", name: "提问" }, { id: "proof", name: "出处" }, { id: "diagram", name: "评分" }] as const;
+const presets = [
+  { label: "给我一个反例", question: "请根据本文给出一个反例，并指出它限定了哪条判断。" },
+  { label: "先给提示", question: "先不要给完整答案，只给一个最小提示，帮我自己想。" },
+  { label: "检查我的解释", question: "请检查我刚才的理解，指出遗漏的条件，并给出对应原文。" },
+] as const;
 export type CompanionTab = (typeof tabs)[number]["id"];
 
-export function CompanionPanel({ detail, tab, onTab, onClose, activeAnnotation, onSelectAnnotation, focusQuote, onClearFocus, notify }: {
+export function CompanionPanel({ detail, tab, onTab, onClose, activeAnnotation, onSelectAnnotation, focusQuote, onClearFocus, notify, headings = [], activeHeading }: {
   detail: ItemDetail; tab: CompanionTab; onTab: (tab: CompanionTab) => void; onClose: () => void;
   activeAnnotation: string | null; onSelectAnnotation: (id: string) => void;
   focusQuote: string | null; onClearFocus: () => void; notify: (message: string) => void;
+  headings?: OutlineHeading[]; activeHeading?: number;
 }) {
   const [messages, setMessages] = useState<StudyMessage[]>([]);
   const [question, setQuestion] = useState("");
@@ -47,13 +54,22 @@ export function CompanionPanel({ detail, tab, onTab, onClose, activeAnnotation, 
   }
   return <aside className="companion">
     <div className="companion-head">
-      <h2>阅读助手</h2>
+      <h2>随身书童</h2>
       <button className="quiet companion-close" onClick={onClose}>收起</button>
     </div>
-    <div className="segmented reading-tabs" role="group" aria-label="阅读助手功能">
+    <div className="segmented reading-tabs" role="group" aria-label="随身书童功能">
       {tabs.map((entry) => <button key={entry.id} aria-pressed={tab === entry.id} onClick={() => onTab(entry.id)}>{entry.name}</button>)}
     </div>
-    {tab === "brief" && <ReaderBrief item={item} />}
+    {tab === "brief" && <>
+      <ReaderBrief item={item} />
+      {headings.length > 0 && <section className="brief-block">
+        <h3>正文目录</h3>
+        <ol className="toc-list">{headings.map((heading, index) => <li key={index} className={heading.level === 3 ? "toc-sub" : undefined}>
+          <button type="button" aria-current={activeHeading === index ? "location" : undefined}
+            onClick={() => heading.element.scrollIntoView({ block: "start", behavior: "smooth" })}>{heading.text}</button>
+        </li>)}</ol>
+      </section>}
+    </>}
     {tab === "diagram" && <FlowDiagramSvg item={item} />}
     {tab === "proof" && <div className="proof-list" id="reader-evidence">
       {item.evidence_quotes.map((entry, index) => <blockquote key={index}>{entry}</blockquote>)}
@@ -68,6 +84,10 @@ export function CompanionPanel({ detail, tab, onTab, onClose, activeAnnotation, 
         <p>{active.explain}</p><p className="tone-good">{active.action}</p>
       </div>}
       {focusQuote && <div className="selected-quote"><blockquote>{focusQuote}</blockquote><button className="quiet" onClick={onClearFocus}>清除选段</button></div>}
+      <div className="companion-presets" role="group" aria-label="提问方式">
+        {presets.map((preset) => <button key={preset.label} className="quiet" type="button" disabled={busy}
+          onClick={() => { setQuestion(preset.question); input.current?.focus({ preventScroll: true }); }}>{preset.label}</button>)}
+      </div>
       {messages.length > 0 && <div className="study-history" aria-live="polite">
         {messages.map(message => <div className={"study-turn " + message.role} key={message.id}>
           <p className="meta">{message.role === "user" ? "我" : "助手"}</p>

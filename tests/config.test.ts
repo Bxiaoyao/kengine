@@ -10,6 +10,7 @@ describe("configuration", () => {
     expect(config.databasePath).toBe(resolve("data/kengine.sqlite"));
     expect(config.maxResultsPerDomain).toBe(2);
     expect(config.allowedHosts).toEqual([]);
+    expect(config.discoveryEnabled).toBe(true);
     expect(config.jina).toMatchObject({ enabled: true, timeoutMs: 5_000 });
     expect(config.models.planner).toEqual({
       baseURL: "https://api.openai.com/v1",
@@ -80,5 +81,10 @@ describe("configuration", () => {
   it("parses extra workbench hosts for reverse-proxy deployment", () => {
     expect(parseConfig({ KENGINE_ALLOWED_HOSTS: " www.xiwu.site, xiwu.site, www.xiwu.site " }).allowedHosts)
       .toEqual(["www.xiwu.site", "xiwu.site"]);
+  });
+
+  it("can turn off the discovery pages without changing other settings", () => {
+    expect(parseConfig({ KENGINE_DISCOVERY: "false" }).discoveryEnabled).toBe(false);
+    expect(parseConfig({ KENGINE_DISCOVERY: "true" }).discoveryEnabled).toBe(true);
   });
 });

@@ -14,6 +14,8 @@ import { createSearchAdapters } from "../search/index.js";
 import { domainTypeSchema, learningStageSchema, nodeStatusSchema, type DomainType } from "../schemas/index.js";
 import { Telemetry } from "../telemetry.js";
 import { ApiError, apiErrorResponse, idSchema, parseBody, parseId, requireItem, requireTopic, type ServerDependencies } from "./http.js";
+import { registerDiscoveryRoutes } from "./discovery.js";
+import { registerTrackRoutes } from "./tracks.js";
 import { registerRunRoutes } from "./runs.js";
 import { registerStudyRoutes } from "./study.js";
 
@@ -210,6 +212,7 @@ export function createApp(deps: ServerDependencies): Hono {
   app.get("/api/topics", (c) => c.json({
     topics: repo.listTopics(c.req.query("includeArchived") === "true")
       .map((topic) => ({ ...topic, progress: progress(repo.listNodes(topic.id)) })),
+    discoveryEnabled: deps.config.discoveryEnabled,
   }));
   app.post("/api/topics", async (c) => {
     const input = await parseBody(c, topicInput);
@@ -282,7 +285,10 @@ export function createApp(deps: ServerDependencies): Hono {
   });
   app.get("/api/topics/:topicId/issue", (c) => {
     const topic = requireTopic(repo, c.req.param("topicId"));
-    const items = repo.listTopicItems(topic.id).sort(recommendOrder).map(viewItem);
+    const items = repo.listTopicItems(topic.id).sort(recommendOrder).map((item) => ({
+      ...viewItem(item),
+      adopted: repo.listItemClaims(item.id).some((claim) => claim.confirmed_by_user),
+    }));
     const latestRun = repo.listTopicRuns(topic.id).find(({ notices }) => !notices.includes(CURRICULUM_PREVIEW_NOTICE)) ?? null;
     const runItems = latestRun ? repo.listRunItems(latestRun.id).map(viewItem) : [];
     const attempts = latestRun ? repo.listRawAttempts(latestRun.id) : [];
@@ -384,6 +390,8 @@ export function createApp(deps: ServerDependencies): Hono {
 
   registerStudyRoutes(app, deps);
   registerRunRoutes(app, deps);
+  registerDiscoveryRoutes(app, deps);
+  registerTrackRoutes(app, deps);
 
   const webRoot = resolve(deps.webRoot ?? defaultWebRoot);
   const indexPath = resolve(webRoot, "index.html");

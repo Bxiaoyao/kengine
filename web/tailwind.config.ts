@@ -10,8 +10,8 @@ export default {
         terracotta: "#B54534", "terracotta-soft": "#FDF2F0", highlight: "#F4E9A8", "highlight-line": "#C9B146",
       },
       fontFamily: {
-        serif: ["Newsreader Variable", "Noto Serif SC Variable", "Georgia", "serif"],
-        sans: ["Inter Variable", "Noto Sans SC Variable", "-apple-system", "PingFang SC", "sans-serif"],
+        serif: ["Georgia", "Songti SC", "Noto Serif SC Variable", "Noto Serif SC", "serif"],
+        sans: ["-apple-system", "BlinkMacSystemFont", "PingFang SC", "Microsoft YaHei", "sans-serif"],
         mono: ["JetBrains Mono Variable", "Consolas", "monospace"],
       },
     },

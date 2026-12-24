@@ -58,11 +58,12 @@ function PreviewChanges({ draft }: { draft: CurriculumPreview }) {
   </div>;
 }
 
-export function TopicManager({ selectedTopicId, onClose, onOpen, onChanged }: {
+export function TopicManager({ selectedTopicId, onClose, onOpen, onChanged, onNewTopic }: {
   selectedTopicId: string;
   onClose: () => void;
   onOpen: (topicId: string) => void;
   onChanged: () => void;
+  onNewTopic?: () => void;
 }) {
   const [topics, setTopics] = useState<TopicEntry[] | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -219,7 +220,7 @@ export function TopicManager({ selectedTopicId, onClose, onOpen, onChanged }: {
     <p className="topic-manager-notice" role="status">{notice}</p>
   </>;
 
-  return <Dialog title="主题管理" onClose={onClose} wide>
+  return <Dialog title="管理主题" onClose={onClose} wide>
     <div className="topic-manager">
       {topic ? <section className="topic-manager-detail" aria-labelledby={editorId}>
         <button className="quiet topic-manager-back" type="button" disabled={!!pending} onClick={() => {
@@ -322,12 +323,17 @@ export function TopicManager({ selectedTopicId, onClose, onOpen, onChanged }: {
               <div className="topic-manager-actions">
                 {archived ? <button className="button secondary" type="button" disabled={!!pending} onClick={() => toggleArchive(entry, false)}
                   aria-label={`恢复 ${entry.name}`}>恢复</button> : <>
-                  <button className="quiet" type="button" aria-label={`编辑 ${entry.name}`} onClick={() => editTopic(entry)}>编辑</button>
-                  <button className="button secondary" type="button" aria-label={`打开 ${entry.name}`} onClick={() => onOpen(entry.id)}>打开</button>
+                  <button className="text-link" type="button" aria-label={`打开 ${entry.name}`} onClick={() => onOpen(entry.id)}>打开</button>
+                  <button className="text-link" type="button" aria-label={`调整路线 ${entry.name}`} onClick={() => editTopic(entry)}>调整路线</button>
+                  <button className="text-link" type="button" disabled={!!pending} aria-label={`${entry.pinned_at ? "取消置顶" : "置顶"} ${entry.name}`}
+                    onClick={() => togglePin(entry)}>{entry.pinned_at ? "取消置顶" : "置顶"}</button>
+                  <button className="text-link" type="button" disabled={!!pending} aria-label={`归档 ${entry.name}`}
+                    onClick={() => { editTopic(entry); setView("archive"); }}>归档</button>
                 </>}
               </div>
             </li>)}
           </ul> : <p className="topic-manager-empty">{archived ? "暂无已归档的主题。" : "暂无学习中的主题。"}</p>}
+        {onNewTopic && !archived && <button className="button" type="button" onClick={() => { onClose(); onNewTopic(); }}>新建主题</button>}
       </>}
     </div>
   </Dialog>;
